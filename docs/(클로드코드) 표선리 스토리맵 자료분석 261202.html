@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>(클로드코드) 표선리 스토리맵 자료분석 261202</title>
+<style>
+@page { size: A4; margin: 14mm 12mm; }
+body { font-family: 'Pretendard', 'Malgun Gothic', sans-serif; color: #222; background: #fff; font-size: 10.5pt; line-height: 1.5; margin: 0 auto; max-width: 190mm; }
+h1 { font-size: 17pt; margin: 0 0 2mm; } h2 { font-size: 12.5pt; margin: 7mm 0 2mm; border-left: 4px solid #E8601A; padding-left: 6px; }
+p.meta { color: #666; font-size: 9pt; margin: 0 0 4mm; }
+table { width: 100%; border-collapse: collapse; margin: 1mm 0 3mm; page-break-inside: auto; }
+th, td { border: 1px solid #bbb; padding: 3px 5px; vertical-align: top; font-size: 9pt; text-align: left; }
+th { background: #FFF3C4; } tr { page-break-inside: avoid; }
+.tag { display: inline-block; padding: 0 5px; border-radius: 3px; font-size: 8pt; font-weight: 700; }
+.o { background: #E3F4E1; color: #1d6b25; } .s { background: #FFE8D6; color: #a0460d; } .x { background: #eee; color: #555; }
+code { font-size: 8.5pt; background: #f5f5f5; padding: 0 3px; }
+</style></head><body>
+<h1>표선리 인터랙티브 스토리맵 — 자료분석</h1>
+<p class="meta">작성 2026-12-02 · 원본은 수정하지 않고 사본만 가공 · <span class="tag o">폴더 원본</span> 작업 폴더(Z:\2026 전략\(web) 웹북)의 원본 <span class="tag s">보충</span> 폴더에 없어 기존 자료로 채움 <span class="tag x">확인 불가</span></p>
+
+<h2>1. 원본 자료 목록</h2>
+<table>
+<tr><th>자료</th><th>위치(작업 폴더 기준)</th><th>상태·쓰임</th></tr>
+<tr><td>장소 일러스트 7종 (레이어 PSD)</td><td>새 폴더\지도아이콘\2025_표선_대문없는집·문추관 뱃머리·불턱·소금왓파도대비·표선백사장·할망당, 2025_화북_엔젤스트럼펫 (.psd)</td><td><span class="tag o">폴더 원본</span> 선·색·명암 레이어. 불턱 불꽃, 엔젤트럼펫의 주왁이·하마가 별도 레이어 → 자동 분리 대신 사용</td></tr>
+<tr><td>캐릭터 그림 (투명 PNG 2363px)</td><td>새 폴더\(png) 주왁이와 하마\(모음) 주왁이와 하마-03·05·08·09·10·19.png, 스티커 02·05·06·12·14</td><td><span class="tag o">폴더 원본</span> 걷는 하마(05), 당근 먹는 하마(05), 손 흔들기(19), 엄지척(09), 얼굴(10), 포옹(08), 아이콘</td></tr>
+<tr><td>캐릭터 AI 10종</td><td>새 폴더\주왁이와 하마\*.ai</td><td>레이어 1개뿐(분리 이점 없음). 같은 그림의 PNG를 사용</td></tr>
+<tr><td>지도 PDF</td><td>(수정) 동네탐험지도 - 표선리.pdf</td><td><span class="tag o">폴더 원본</span> 2쪽 이미지 위치로 장소 그림 좌표 확정, 클로버 아이콘, 1쪽 표지</td></tr>
+<tr><td>일러스트 지도 바탕</td><td>식스샵 '표선리 동네탐험지도'(pyoseon-map) 블록의 WebP 3690×2627</td><td><span class="tag s">보충</span> 폴더에 레이어 지도 없음. 장소 그림·클로버 자리를 지운(inpaint) 바닥 사본 2959×2047</td></tr>
+<tr><td>장소 데이터</td><td>같은 블록 window.MAP_DATA</td><td><span class="tag s">보충</span> places·clovers·charm·keep·guide 등 그대로 옮김 (story→history 로 이름만 바꿈)</td></tr>
+<tr><td>주민 글</td><td>매력발견 표선\(카드뉴스) 매력발견 - 표선리_대지 1·02~10 등, 2025년 10월 마을매력찾기(카드용).docx</td><td><span class="tag o">폴더 원본</span> 카드 글자 원문 확인(빈둥이·최성연·4·3 카드 등)</td></tr>
+<tr><td>사진</td><td>동네탐구 표선\오일장 표선사거리\, 매력발견 표선\</td><td><span class="tag o">폴더 원본</span> 글자 없는 원본 → WebP 1600px 이하</td></tr>
+<tr><td>영상</td><td>동네탐구 표선\오일장 표선사거리\*.mp4</td><td><span class="tag o">폴더 원본</span> 720p·30초 이내 확인, 초과분만 변환</td></tr>
+<tr><td>홈페이지 갤러리</td><td>__동네탐험__표선리 갤러리 2개</td><td>목록만 확인(파일은 받지 않음). 카드 번호 A·B 매칭 확인용</td></tr>
+</table>
+
+<h2>2. 장소별 사용 파일</h2>
+<table>
+<tr><th>장소</th><th>장면</th><th>그림</th><th>사진</th><th>영상</th><th>글</th></tr>
+<tr><td>1 표선사거리</td><td>사진 패럴랙스</td><td>2025_표선_대문없는집.psd <span class="tag x">파일명은 '대문없는집', 지도에서 사거리 옆 그림</span></td><td>(수정)표선사거리.jpg → photo/crossroad.webp 1600×1200 <span class="tag o">원본</span> (카드 A9의 원본 사진)</td><td>-</td><td>MAP_DATA, 유달 카드(매력발견-03)</td></tr>
+<tr><td>2 표선해수욕장</td><td>그림→실제 + 밀물·썰물</td><td>2025_표선_표선백사장.psd</td><td>(수정)KakaoTalk_20251022_124836206.jpg → beach.webp / 7-표선해수욕장.jpg → beach-memory.webp (4·3 카드 사진) <span class="tag o">원본</span></td><td>표선해수욕장 모래사장.mp4 (720×1280·4.0초, 그대로)</td><td>MAP_DATA, 깅(MAP_DATA charm), 4·3 원문(매력발견-09, 작성자 '한 주민')</td></tr>
+<tr><td>3 문추관뱃머리</td><td>사진 패럴랙스</td><td>2025_표선_문추관 뱃머리.psd <span class="tag x">인쇄 지도에 없는 그림 → 장면에서만</span></td><td>(수정)문추관뱃머리.jpg → munchugwan.webp <span class="tag o">원본</span> (카드 A7의 원본)</td><td>문추관뱃머리.mp4 1080×1920·7.1초 → 720×1280 MP4 변환</td><td>MAP_DATA</td></tr>
+<tr><td>4 당케 세명주할망당</td><td>팝업북</td><td>2025_표선_할망당.psd (잎=색 레이어 초록)</td><td>(수정)당캐 세명주할망당.jpg → halmang.webp <span class="tag o">원본</span> (프롬프트엔 '사진 없음'이었으나 폴더에 있음) / 9-미경 당케포구.jpg → dangke.webp</td><td>당캐 세명주할망당.mp4 (720×1280·5.2초, 그대로)</td><td>MAP_DATA, 미경(매력발견-08)</td></tr>
+<tr><td>5 해녀 불턱</td><td>팝업북</td><td>2025_표선_불턱.psd (불꽃 레이어 4·9)</td><td>KakaoTalk_20251022_123609550_04.jpg → bultuk.webp <span class="tag o">원본</span> (카드 A5의 원본)</td><td>해녀불턱.mp4 (720×1280·4.4초, 그대로)</td><td>MAP_DATA, 유달 '아름다운 풍광'(지켜졌으면)</td></tr>
+<tr><td>6 식물과 함께하는 집</td><td>사진 패럴랙스 (앞면=지도 골목 구역)</td><td>지도 바탕 일부</td><td>1-빈둥이 (1).jpg → plants.webp <span class="tag o">원본</span> (카드 B2의 원본). 집 입구가 보이는 1-빈둥이 (2)는 생활공간 보호로 제외</td><td>-</td><td>빈둥이(B2 카드 원문), 맨도롱 '자연이 담긴 올레'</td></tr>
+</table>
+
+<h2>3. 그림 부품 (assets/parts)</h2>
+<table>
+<tr><th>부품</th><th>만든 방법</th><th>쓰임</th></tr>
+<tr><td>지도 바탕 map-base.webp</td><td>지도 그림 사본에서 장소 그림 6개·클로버 15개 자리를 PDF 좌표로 지우고 주변색으로 채움(push-pull inpaint)</td><td>디오라마 바닥 판</td></tr>
+<tr><td>map-mask.png</td><td>바탕 색으로 바다(R)·모래(G) 판정</td><td>물결 셰이더·발자국</td></tr>
+<tr><td>장소 그림 7장</td><td><span class="tag o">PSD 레이어 합성</span> (배경·숨김 레이어 제외)</td><td>종이 스탠드·장면</td></tr>
+<tr><td>할망당 잎 / 돌담·당집</td><td><span class="tag o">PSD</span> 색 레이어의 초록 영역 + 둘레 선. 바닥판의 잎 자리는 짙은 초록으로 채움</td><td>바람에 흔들림(정점 셰이더)</td></tr>
+<tr><td>불턱 불꽃</td><td><span class="tag o">PSD 불 레이어</span>에서 빨강·주황만(장작 제외)</td><td>일렁임 + 불티</td></tr>
+<tr><td>엔젤트럼펫 분홍·노랑 꽃</td><td><span class="tag o">PSD</span> 주왁이·하마 색 레이어에서 꽃 색</td><td>흔들림 + 음표</td></tr>
+<tr><td>파도·바다 띠, 구름</td><td><span class="tag o">PSD</span> 백사장 색 레이어의 파랑·흰색</td><td>물결·구름 흐름</td></tr>
+<tr><td>주왁이 + 다리</td><td><span class="tag o">PSD</span> 엔젤트럼펫의 주왁이 레이어(꽃 든 전신). 꽃이 몸을 덮어 아래 12%만 좌·우 다리로 나눔</td><td>걷기</td></tr>
+<tr><td>하마 + 다리</td><td><span class="tag o">PNG</span> (모음)-05 전신. 입의 당근만 지운 사본, 아래 33% 앞·뒷다리</td><td>걷기 (원본 그대로는 '당근 먹기')</td></tr>
+<tr><td>당근</td><td><span class="tag o">PNG</span> (모음)-05 바닥의 당근 2개</td><td>숨은 그림</td></tr>
+<tr><td>클로버 아이콘</td><td><span class="tag s">보충</span> PDF 2쪽 이미지 (단독 원본 없음)</td><td>지나가면 튀어오름</td></tr>
+</table>
+
+<h2>4. 확인 불가·주의</h2>
+<table>
+<tr><th>항목</th><th>내용</th></tr>
+<tr><td>식물과 함께하는 집 위치</td><td><span class="tag x">확인 불가</span> 주민 생활공간 보호를 위해 지도에는 골목 구역(올레 주변)으로만 표시. 실제 위치 아님</td></tr>
+<tr><td>대문없는집 그림</td><td><span class="tag x">확인 불가</span> PSD 이름은 '대문없는집'이지만 인쇄 지도에서 표선사거리 옆에 놓인 그림이라 사거리 장면에 사용. 그림 속 건물이 어느 집인지 미확인</td></tr>
+<tr><td>엔젤트럼펫 PSD</td><td>파일명이 '화북'이지만 표선리 PDF에 같은 그림이 실려 있어 사용</td></tr>
+<tr><td>4·3 카드 작성자</td><td>카드 표기 "- '_' -" → 지침대로 '한 주민'. 4·3 부분에는 꽃가루·장난 효과 없음</td></tr>
+<tr><td>지도 레이어 원본</td><td><span class="tag x">확인 불가</span> 폴더에 지도 바탕 레이어 파일 없음 → 기존 지도 그림 사본 사용</td></tr>
+<tr><td>카톡_123609550_01 사진</td><td>돌로 둘러싼 자리 사진이나 불턱인지 근거 없음 → 사용 안 함</td></tr>
+<tr><td>3D 스플랫</td><td>촬영 자료 없음 → 장면마다 빈 자리(splat 주소를 넣으면 '3D로 둘러보기' 버튼)</td></tr>
+</table>
+
+<h2>5. 홈페이지 '제주지도'(동네웹북) 섹션 — 수정 전</h2>
+<table>
+<tr><th>순서</th><th>섹션</th><th>ID</th></tr>
+<tr><td>0</td><td>텍스트</td><td>6afe59623cac18b5a74fa617</td></tr>
+<tr><td>1</td><td>버튼 행 (Custom-T02)</td><td>6b07ebab54776e3faa02693f</td></tr>
+<tr><td>2</td><td>구글 지도 (Custom)</td><td>691d1f8cebe6d86ba7b234b7</td></tr>
+<tr><td>3</td><td>텍스트(숨김)</td><td>690ffd0c9948710ba682cced</td></tr>
+<tr><td>4</td><td>갤러리</td><td>6917f1215daec07be7d66e97</td></tr>
+<tr><td>5</td><td>갤러리</td><td>6917e3f05daec07be7d641a7</td></tr>
+</table>
+</body></html>
