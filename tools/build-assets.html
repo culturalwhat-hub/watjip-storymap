@@ -1,0 +1,225 @@
+<!doctype html><meta charset="utf-8"><title>build assets</title>
+<body style="background:#ccc"><pre id="log"></pre>
+<script>
+// 개발용: 원본 사본에서 부품·사진을 만들어 towns/pyoseon/assets 에 저장 (tools/serve.ps1 필요)
+// 콘솔에서 await S.<단계>() 로 실행
+const SRC = '/towns/pyoseon/assets/src/';
+const OUT = 'towns/pyoseon/assets/';
+const log = t => (document.getElementById('log').textContent += t + '\n', t);
+const img = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+const cv = (w, h) => { const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); return c; };
+const toCanvas = (im, sx = 0, sy = 0, sw = im.width, sh = im.height, dw = sw, dh = sh) => { const c = cv(dw, dh); c.getContext('2d').drawImage(im, sx, sy, sw, sh, 0, 0, c.width, c.height); return c; };
+const data = c => c.getContext('2d').getImageData(0, 0, c.width, c.height);
+const put = (c, d) => c.getContext('2d').putImageData(d, 0, 0);
+async function save(c, path, type = 'image/webp', q = 0.86) {
+  const b = await new Promise(r => c.toBlob(r, type, q));
+  await fetch('/__save?path=' + encodeURIComponent(path), { method: 'POST', body: b });
+  return log(`${path} ${c.width}x${c.height} ${(b.size / 1024).toFixed(0)}KB`);
+}
+// 테두리에서 시작해 bgTest(r,g,b,a)가 참인 픽셀을 투명하게 (윤곽선 안쪽은 남음)
+function floodBg(c, bgTest) {
+  const d = data(c), p = d.data, w = c.width, h = c.height, seen = new Uint8Array(w * h), st = [];
+  const ok = i => bgTest(p[i * 4], p[i * 4 + 1], p[i * 4 + 2], p[i * 4 + 3]);
+  for (let x = 0; x < w; x++) { st.push(x, (h - 1) * w + x); }
+  for (let y = 0; y < h; y++) { st.push(y * w, y * w + w - 1); }
+  while (st.length) {
+    const i = st.pop(); if (seen[i] || !ok(i)) continue; seen[i] = 1; p[i * 4 + 3] = 0;
+    const x = i % w, y = (i / w) | 0;
+    if (x > 0) st.push(i - 1); if (x < w - 1) st.push(i + 1); if (y > 0) st.push(i - w); if (y < h - 1) st.push(i + w);
+  }
+  put(c, d); return c;
+}
+// 알파가 있는 덩어리 중 큰 것만 남김 (minFrac: 가장 큰 덩어리 대비 비율)
+function keepLargest(c, minFrac = 1, aMin = 20) {
+  const d = data(c), p = d.data, w = c.width, h = c.height, lab = new Int32Array(w * h), sizes = [0];
+  let n = 0;
+  for (let s = 0; s < w * h; s++) {
+    if (lab[s] || p[s * 4 + 3] < aMin) continue;
+    n++; let cnt = 0; const st = [s]; lab[s] = n;
+    while (st.length) {
+      const i = st.pop(); cnt++; const x = i % w, y = (i / w) | 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+        const j = yy * w + xx; if (!lab[j] && p[j * 4 + 3] >= aMin) { lab[j] = n; st.push(j); }
+      }
+    }
+    sizes.push(cnt);
+  }
+  const max = Math.max(...sizes);
+  for (let i = 0; i < w * h; i++) if (!lab[i] || sizes[lab[i]] < max * minFrac) p[i * 4 + 3] = 0;
+  put(c, d); return c;
+}
+function bbox(c, aMin = 10) {
+  const p = data(c).data, w = c.width, h = c.height; let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (p[(y * w + x) * 4 + 3] >= aMin) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  return { x0, y0, x1, y1, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+}
+function trim(c, pad = 2) { const b = bbox(c); const o = cv(b.w + pad * 2, b.h + pad * 2); o.getContext('2d').drawImage(c, b.x0 - pad, b.y0 - pad, o.width, o.height, 0, 0, o.width, o.height); o.box = b; return o; }
+// mask 함수로 픽셀 고르기 → 고른 것만 남긴 사본 / 나머지 사본
+function split(c, pick, grow = 0) {
+  const d = data(c), p = d.data, w = c.width, h = c.height; let m = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) if (p[i * 4 + 3] > 10 && pick(p[i * 4], p[i * 4 + 1], p[i * 4 + 2], i % w, (i / w) | 0)) m[i] = 1;
+  for (let g = 0; g < grow; g++) { // 어두운 윤곽선까지 넓힘
+    const n = m.slice();
+    for (let i = 0; i < w * h; i++) if (!m[i] && p[i * 4 + 3] > 10) {
+      const x = i % w, y = (i / w) | 0; const dark = p[i * 4] + p[i * 4 + 1] + p[i * 4 + 2] < 200;
+      if (!dark) continue;
+      if ((x > 0 && m[i - 1]) || (x < w - 1 && m[i + 1]) || (y > 0 && m[i - w]) || (y < h - 1 && m[i + w])) n[i] = 1;
+    }
+    m = n;
+  }
+  const a = cv(w, h), b = cv(w, h), da = data(a), db = data(b);
+  for (let i = 0; i < w * h; i++) { const t = m[i] ? da.data : db.data; for (let k = 0; k < 4; k++) t[i * 4 + k] = p[i * 4 + k]; }
+  put(a, da); put(b, db); a.mask = m; return [a, b];
+}
+// 구멍 채우기(push-pull): mask=1 인 곳을 주변 색으로 매끄럽게 채움
+function inpaint(c, mask) {
+  const w = c.width, h = c.height, d = data(c), p = d.data;
+  let lv = [{ w, h, c: new Float32Array(w * h * 3), a: new Float32Array(w * h) }];
+  for (let i = 0; i < w * h; i++) if (!mask[i]) { lv[0].a[i] = 1; for (let k = 0; k < 3; k++) lv[0].c[i * 3 + k] = p[i * 4 + k]; }
+  while (lv[lv.length - 1].w > 2 && lv[lv.length - 1].h > 2) {
+    const s = lv[lv.length - 1], W = Math.ceil(s.w / 2), H = Math.ceil(s.h / 2), n = { w: W, h: H, c: new Float32Array(W * H * 3), a: new Float32Array(W * H) };
+    for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const i = y * s.w + x, j = (y >> 1) * W + (x >> 1), a = s.a[i]; if (!a) continue; n.a[j] += a; for (let k = 0; k < 3; k++) n.c[j * 3 + k] += s.c[i * 3 + k] * a; }
+    for (let j = 0; j < W * H; j++) if (n.a[j]) { for (let k = 0; k < 3; k++) n.c[j * 3 + k] /= n.a[j]; n.a[j] = Math.min(1, n.a[j]); }
+    lv.push(n);
+  }
+  for (let L = lv.length - 2; L >= 0; L--) {
+    const s = lv[L], u = lv[L + 1];
+    for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) {
+      const i = y * s.w + x; if (s.a[i] >= 1) continue;
+      // 위 단계에서 쌍선형 보간
+      const fx = Math.min(u.w - 1, Math.max(0, (x - 0.5) / 2)), fy = Math.min(u.h - 1, Math.max(0, (y - 0.5) / 2));
+      const x0 = Math.floor(fx), y0 = Math.floor(fy), x1 = Math.min(u.w - 1, x0 + 1), y1 = Math.min(u.h - 1, y0 + 1), tx = fx - x0, ty = fy - y0;
+      const t = s.a[i];
+      for (let k = 0; k < 3; k++) {
+        const v = (u.c[(y0 * u.w + x0) * 3 + k] * (1 - tx) + u.c[(y0 * u.w + x1) * 3 + k] * tx) * (1 - ty) + (u.c[(y1 * u.w + x0) * 3 + k] * (1 - tx) + u.c[(y1 * u.w + x1) * 3 + k] * tx) * ty;
+        s.c[i * 3 + k] = s.c[i * 3 + k] * t + v * (1 - t);
+      }
+      s.a[i] = 1;
+    }
+  }
+  for (let i = 0; i < w * h; i++) if (mask[i]) for (let k = 0; k < 3; k++) p[i * 4 + k] = lv[0].c[i * 3 + k];
+  put(c, d); return c;
+}
+function dilate(m, w, h, r) {
+  let a = m;
+  for (let k = 0; k < r; k++) { const n = a.slice(); for (let i = 0; i < w * h; i++) if (a[i]) { const x = i % w; if (x > 0) n[i - 1] = 1; if (x < w - 1) n[i + 1] = 1; if (i >= w) n[i - w] = 1; if (i < w * h - w) n[i + w] = 1; } a = n; }
+  return a;
+}
+// 장소 그림 (PDF 2쪽 이미지, 지도 좌표 x0,x1,y0,y1)
+const ILLU = {
+  bultuk: { f: 'p2_3', r: [830.1, 983.8, 663.4, 842.7] },
+  sogeum: { f: 'p2_4', r: [1100.8, 1257.9, 703.1, 886.4] },
+  beach: { f: 'p2_5', r: [522.1, 734.2, 298.4, 545.8] },
+  halmang: { f: 'p2_6', r: [948.3, 1097.8, 339.1, 513.6] },
+  crossroad: { f: 'p2_7', r: [91.2, 267.6, 334.9, 486.2] },
+  trumpet: { f: 'p2_8', r: [331.4, 488.4, 700.8, 884.0] }
+};
+const CLOVERS = [[1058.1, 780.1], [361.1, 469.5], [313.0, 509.2], [431.6, 627.8], [558.6, 709.0], [477.0, 824.1], [579.7, 538.6], [690.4, 538.6], [625.0, 601.8], [249.6, 699.7], [1136.2, 700.8], [1024.5, 562.0], [1130.4, 517.4], [983.2, 513.3], [885.9, 548.5]];
+const VIEW = [28, 28, 1261, 881];
+const S = window.S = {};
+S.map = async (scale = 2.4) => {
+  const full = await img(SRC + 'map-full.webp'), k = full.width / 1318.11;
+  const W = (VIEW[2] - VIEW[0]) * scale, H = (VIEW[3] - VIEW[1]) * scale;
+  const c = toCanvas(full, VIEW[0] * k, VIEW[1] * k, (VIEW[2] - VIEW[0]) * k, (VIEW[3] - VIEW[1]) * k, W, H);
+  // 그림 자리 마스크
+  const mc = cv(W, H), g = mc.getContext('2d');
+  const toPx = (x, y) => [(x - VIEW[0]) * scale, (y - VIEW[1]) * scale];
+  for (const key in ILLU) { const it = ILLU[key], im = await img(SRC + it.f + '.png'); const [x0, y0] = toPx(it.r[0], it.r[2]), [x1, y1] = toPx(it.r[1], it.r[3]); g.drawImage(im, x0, y0, x1 - x0, y1 - y0); }
+  const clo = await img(SRC + 'p2_1.png');
+  for (const [x, y] of CLOVERS) { const [a, b] = toPx(x, y); g.drawImage(clo, a, b, 11.7 * scale, 12.5 * scale); }
+  const md = data(mc).data; let m = new Uint8Array(mc.width * mc.height);
+  for (let i = 0; i < m.length; i++) m[i] = md[i * 4 + 3] > 8 ? 1 : 0;
+  m = dilate(m, mc.width, mc.height, Math.round(2.5 * scale));
+  inpaint(c, m);
+  await save(c, OUT + 'map-base.webp', 'image/webp', 0.82);
+  const s = toCanvas(c, 0, 0, c.width, c.height, 1200, 1200 * H / W);
+  await save(s, OUT + 'map-base-s.webp', 'image/webp', 0.8);
+  // 바다·모래 마스크 (R=바다, G=모래) 저해상도
+  const mw = 616, mh = Math.round(616 * H / W), sm = toCanvas(c, 0, 0, c.width, c.height, mw, mh), sd = data(sm), sp = sd.data;
+  for (let i = 0; i < mw * mh; i++) {
+    const r = sp[i * 4], gg = sp[i * 4 + 1], b = sp[i * 4 + 2];
+    const sea = b > 200 && b - r > 45 && gg > 170 ? 255 : 0;
+    const sand = r > 225 && gg > 200 && b < 205 && r - b > 30 ? 255 : 0;
+    sp[i * 4] = sea; sp[i * 4 + 1] = sand; sp[i * 4 + 2] = 0; sp[i * 4 + 3] = 255;
+  }
+  put(sm, sd);
+  await save(sm, OUT + 'map-mask.png', 'image/png');
+  return 'ok';
+};
+S.chars = async () => {
+  const P = OUT + 'parts/', meta = {};
+  const t = await img(SRC + 'p2_8.png');
+  const j = trim(keepLargest(toCanvas(t, 70, 240, 260, 410), 0.05), 2);
+  const b = await img(SRC + 'p2_5.png');
+  const sand = (r, g, bb, a) => a < 20 || (Math.abs(r - 226) < 32 && Math.abs(g - 212) < 32 && Math.abs(bb - 178) < 38);
+  const h = trim(keepLargest(floodBg(toCanvas(b, 88, 428, 218, 202), sand), 0.5), 2);
+  const doSplit = async (name, c, legFrac, splitFrac) => {
+    const W = c.width, H = c.height, ly = Math.round(H * (1 - legFrac)), sx = Math.round(W * splitFrac), ov = 5;
+    const body = cv(W, ly + ov); body.getContext('2d').drawImage(c, 0, 0);
+    const l = cv(sx, H - ly), r = cv(W - sx, H - ly);
+    l.getContext('2d').drawImage(c, 0, ly, sx, H - ly, 0, 0, sx, H - ly);
+    r.getContext('2d').drawImage(c, sx, ly, W - sx, H - ly, 0, 0, W - sx, H - ly);
+    await save(c, P + name + '.webp', 'image/webp', 0.92);
+    await save(body, P + name + '-body.webp', 'image/webp', 0.92);
+    await save(l, P + name + '-leg-l.webp', 'image/webp', 0.92);
+    await save(r, P + name + '-leg-r.webp', 'image/webp', 0.92);
+    meta[name] = { w: W, h: H, legY: ly, splitX: sx, bodyH: ly + ov };
+  };
+  await doSplit('juwaki', j, 0.122, 0.77); // 꽃이 다리 위를 덮어 아래 12%만 다리
+  await doSplit('hama', h, 0.35, 0.42);
+  const cov = await img(SRC + 'p1_0.png');
+  const bg = (r, g, bb) => Math.abs(r - 253) < 30 && Math.abs(g - 176) < 30 && Math.abs(bb - 58) < 45;
+  await save(trim(keepLargest(floodBg(toCanvas(cov, 815, 285, 310, 200), bg), 0.3), 2), P + 'faces.webp', 'image/webp', 0.92);
+  return JSON.stringify(meta);
+};
+S.parts = async () => {
+  const P = OUT + 'parts/';
+  // 할망당: 초록 잎 / 나머지(돌담·당집)
+  const hm = toCanvas(await img(SRC + 'p2_6.png'));
+  const [leaf, rest] = split(hm, (r, g, b) => g > r + 18 && g > b + 8 && g > 90, 3);
+  // 바닥판의 잎 자리는 짙은 초록으로 메워 흔들릴 때 구멍이 안 보이게
+  const rd = data(rest), lp = leaf.mask;
+  for (let i = 0; i < lp.length; i++) if (lp[i]) { rd.data[i * 4] = 52; rd.data[i * 4 + 1] = 120; rd.data[i * 4 + 2] = 62; rd.data[i * 4 + 3] = 255; }
+  put(rest, rd);
+  await save(leaf, P + 'halmang-leaves.webp'); await save(rest, P + 'halmang-base.webp');
+  // 불턱: 불꽃(빨강·주황)
+  const bt = toCanvas(await img(SRC + 'p2_3.png'));
+  const [fire] = split(bt, (r, g, b) => r > 170 && r - g > 50 && b < 130 && g > 60, 2);
+  await save(fire, P + 'bultuk-fire.webp');
+  // 엔젤트럼펫: 분홍·노랑 꽃
+  const tr = toCanvas(await img(SRC + 'p2_8.png'));
+  const [flower] = split(tr, (r, g, b, x) => (r > 215 && g < 200 && b > 150 && r - g > 30) || (r > 215 && g > 185 && b < 175 && x > 430 && r - b > 50 && g - b > 30), 2);
+  await save(flower, P + 'trumpet-flowers.webp');
+  // 백사장: 파랑 바다 띠 / 흰 구름(윤곽 안쪽, 위쪽 1/3)
+  const bc = toCanvas(await img(SRC + 'p2_5.png'));
+  const [sea] = split(bc, (r, g, b, x, y) => b > 170 && b - r > 50 && y < 400, 2);
+  await save(sea, P + 'beach-sea.webp');
+  const [cloud] = split(bc, (r, g, b, x, y) => y < 330 && y > 170 && !(b - r > 50), 0);
+  await save(keepLargest(cloud, 0.08), P + 'beach-clouds.webp');
+  return 'ok';
+};
+// 사진: 긴 변 maxW 이하 WebP. crop=[x,y,w,h] 비율(0~1)
+S.photo = async (src, out, maxW = 1400, crop = [0, 0, 1, 1], q = 0.8) => {
+  const im = await img(src); const sx = im.width * crop[0], sy = im.height * crop[1], sw = im.width * crop[2], sh = im.height * crop[3];
+  const s = Math.min(1, maxW / Math.max(sw, sh));
+  return save(toCanvas(im, sx, sy, sw, sh, sw * s, sh * s), OUT + 'photo/' + out, 'image/webp', q);
+};
+S.photos = async () => {
+  const L = '/towns/pyoseon/assets/src/local/';
+  await S.photo(L + 'crossroad.jpg', 'crossroad.webp');
+  await S.photo(L + 'munchugwan.jpg', 'munchugwan.webp');
+  await S.photo(L + 'halmang.jpg', 'halmang.webp');
+  await S.photo(L + 'beach.jpg', 'beach.webp');
+  await S.photo(L + 'dangke.jpg', 'dangke.webp');
+  await S.photo(L + 'card-a5.jpg', 'bultuk.webp', 1200, [0, 0, 1, 0.64]);
+  await S.photo(L + 'card-b2.jpg', 'plants.webp', 1200, [0, 0, 1, 0.66]);
+  await S.photo(L + 'card-a9.jpg', 'crossroad-card.webp', 1200, [0, 0, 1, 0.64]);
+  return 'ok';
+};
+S.illus = async () => {
+  for (const key in ILLU) { const im = await img(SRC + ILLU[key].f + '.png'); const c = toCanvas(im); await save(c, OUT + 'parts/' + key + '.webp', 'image/webp', 0.9); log(key + ' box ' + JSON.stringify(bbox(c))); }
+  const clo = await img(SRC + 'p2_1.png'); await save(toCanvas(clo), OUT + 'parts/clover.webp', 'image/webp', 0.9);
+};
+</script>
+<script type="module" src="build-v2.js"></script>

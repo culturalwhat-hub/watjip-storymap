@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><title>pdf render</title>
+<body><pre id="log"></pre>
+<script type="module">
+// PDF 쪽을 투명 배경 PNG로 렌더링해 assets/src 에 저장 (개발용)
+import * as pdfjs from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs';
+pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs';
+const log = t => document.getElementById('log').textContent += t + '\n';
+const save = async (path, blob) => (await fetch('/__save?path=' + encodeURIComponent(path), { method: 'POST', body: blob })).text();
+const pdf = await pdfjs.getDocument('/towns/pyoseon/assets/src/pyoseon.pdf').promise;
+log('pages ' + pdf.numPages);
+const q = new URLSearchParams(location.search);
+const scale = +(q.get('scale') || 3);
+for (let n = 1; n <= pdf.numPages; n++) {
+  const page = await pdf.getPage(n);
+  const vp = page.getViewport({ scale });
+  const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+  const ctx = c.getContext('2d');
+  await page.render({ canvasContext: ctx, viewport: vp, background: 'rgba(0,0,0,0)' }).promise;
+  const b = await new Promise(r => c.toBlob(r, 'image/png'));
+  log(n + ' ' + c.width + 'x' + c.height + ' ' + await save(`towns/pyoseon/assets/src/page${n}.png`, b));
+  // 텍스트도 저장
+  const tc = await page.getTextContent();
+  const txt = tc.items.map(i => i.str).join(' ');
+  log(await save(`towns/pyoseon/assets/src/page${n}.txt`, new Blob([txt])));
+}
+log('DONE');
+</script>
