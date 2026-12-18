@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#A9D3E3">
-<title>건축해설지도 · 팀건축시네마</title>
+<title>건축해설지도</title>
 <meta name="description" content="제주 건축가 8명이 각자의 시선으로 고른 제주의 건축. 휴대폰으로 보는 건축해설지도">
-<link rel="preload" href="fonts/NanumSquareR-sub.woff2?v=2612180259" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="lib/leaflet.css?v=2612180259">
+<link rel="preload" href="fonts/NanumSquareR-sub.woff2?v=2612180307" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="lib/leaflet.css?v=2612180307">
 <style>
 /* 나눔스퀘어 (자주 쓰는 한글 2,350자만 남긴 가벼운 파일, 없는 글자는 기기 글꼴로) */
-@font-face{font-family:"NanumSquareW";font-weight:400;font-display:swap;src:url(fonts/NanumSquareR-sub.woff2?v=2612180259) format("woff2")}
-@font-face{font-family:"NanumSquareW";font-weight:700 900;font-display:swap;src:url(fonts/NanumSquareEB-sub.woff2?v=2612180259) format("woff2")}
+@font-face{font-family:"NanumSquareW";font-weight:400;font-display:swap;src:url(fonts/NanumSquareR-sub.woff2?v=2612180307) format("woff2")}
+@font-face{font-family:"NanumSquareW";font-weight:700 900;font-display:swap;src:url(fonts/NanumSquareEB-sub.woff2?v=2612180307) format("woff2")}
 :root{
   --ink:#3A2010; --ink2:#6B5040; --paper:#FBF6EA; --sand:#F5EEE0; --line:#E4D8C2;
   --sea:#A9D3E3; --land:#EDE38C; --orange:#FF5F05;
@@ -30,7 +30,7 @@ img{display:block;max-width:100%}
 .brand-dot{flex:none;width:34px;height:34px;border-radius:50%;background:var(--orange);color:#fff;border:2px solid var(--ink);display:grid;place-items:center;font-weight:700;font-size:16px}
 .brand b{display:block;font-weight:800;font-size:18px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand small{display:block;font-size:11.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tbtn{flex:none;height:44px;min-width:44px;padding:0 12px;border:2px solid var(--ink);border-radius:22px;background:#fff;font-size:13.5px;font-weight:700}
+.tbtn{flex:none;display:inline-flex;align-items:center;gap:3px;height:44px;min-width:44px;padding:0 9px 0 6px;border:2px solid var(--ink);border-radius:22px;background:#fff;font-size:13.5px;font-weight:700}
 .tbtn[aria-pressed="true"]{background:var(--ink);color:#fff}
 
 #map{position:fixed;inset:calc(var(--top-h) + env(safe-area-inset-top)) 0 0 0;background:var(--sea)}
@@ -173,7 +173,20 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 16px}
 .chips:empty{margin:0 0 10px}
 .look{margin:20px 0;padding:14px 16px;border-radius:14px;background:var(--land);border:2px solid var(--ink)}
-.look b{display:block;font-size:14.5px;margin-bottom:6px}
+.look b{display:flex;align-items:center;gap:6px;font-size:14.5px;margin-bottom:6px}
+/* 아이콘 (원본 비율 유지) */
+.ic{display:inline-block;width:auto;height:22px;flex:none;vertical-align:-5px}
+.tbtn .ic{height:22px}
+.badge .ic{height:18px;vertical-align:-4px;margin-right:3px}
+.sec-t .ic{height:22px}
+.addr,.src span{display:flex;gap:8px;align-items:flex-start}
+.addr .ic,.src .ic{height:20px;margin-top:2px}
+.go a .ic{height:20px;margin-right:6px}
+.essaylink .ic{grid-row:1/3;height:36px}
+.essaylink{grid-template-columns:auto 1fr auto!important}
+.essaylink small,.essaylink b{grid-column:2!important}
+.essaylink span{grid-column:3!important}
+.pitem-head small .ic{width:auto;object-fit:contain;border:0;border-radius:0;background:none;height:15px;vertical-align:-3px;margin-right:2px}
 .look li{font-size:16px;line-height:1.7;margin-left:18px}
 .addr{font-size:15px;color:var(--ink2);margin:12px 0}
 .go{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
@@ -198,8 +211,8 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
     <span class="brand-dot">A</span>
     <span style="min-width:0"><b id="tTitle"></b><small id="tSub"></small></span>
   </button>
-  <button class="tbtn" id="aboutBtn">소개</button>
-  <button class="tbtn" id="roadBtn" aria-pressed="false" title="길 이름이 보이는 지도로 바꾸기">길 지도</button>
+  <button class="tbtn" id="aboutBtn"><img class="ic" src="img/icons/folded-map.webp" alt="">소개</button>
+  <button class="tbtn" id="courseBtn"><img class="ic" src="img/icons/road.webp" alt="">추천코스</button>
 </header>
 
 <div id="map" aria-label="제주 지도"></div>
@@ -217,11 +230,11 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
   <button class="btn" id="lbClose">닫기</button>
 </div>
 
-<script src="lib/leaflet.js?v=2612180259"></script>
-<script src="data/jeju-outline.js?v=2612180259"></script>
-<script src="data/people.js?v=2612180259"></script>
-<script src="data/places-kimbyeongsu.js?v=2612180259"></script>
-<script src="data/places-leeyonggyu.js?v=2612180259"></script>
+<script src="lib/leaflet.js?v=2612180307"></script>
+<script src="data/jeju-outline.js?v=2612180307"></script>
+<script src="data/people.js?v=2612180307"></script>
+<script src="data/places-kimbyeongsu.js?v=2612180307"></script>
+<script src="data/places-leeyonggyu.js?v=2612180307"></script>
 <script>
 /* 건축해설지도 — 화면 코드. 사람·장소·소개·코스 글은 data/ 폴더에서만 고칩니다. */
 (function(){
@@ -235,6 +248,7 @@ const personOf = id => PEOPLE.find(x => x.id === id);
 const ava = p => p.avatar
   ? `<span class="ava" style="--pc:${p.color}"><img src="${p.avatar}" alt=""></span>`
   : `<span class="ava blank"></span>`;
+const ic = n => `<img class="ic" src="img/icons/${n}.webp" alt="" loading="lazy">`;
 const area = a => a.split(" ").slice(0, 3).join(" ");
 
 $("#tTitle").textContent = INFO.title;
@@ -252,15 +266,14 @@ const svgIcon = (svg, w, h) => L.divIcon({ html: svg, className: "deco", iconSiz
 const MOUNT = `<svg viewBox="0 0 140 70" width="140" height="70"><path d="M4 66 C30 50 44 18 70 14 C96 18 110 50 136 66Z" fill="#5E9E5E" stroke="#3A2010" stroke-width="2.4" stroke-linejoin="round"/><path d="M58 18 C64 22 76 22 82 18" fill="none" stroke="#3A2010" stroke-width="2"/><path d="M34 52 C40 46 44 48 48 44 M92 44 C96 48 100 46 106 52" fill="none" stroke="#3A2010" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 const TREE = c => `<svg viewBox="0 0 60 44" width="60" height="44"><path d="M8 40 C2 40 2 28 10 27 C8 18 20 14 24 20 C26 10 42 10 42 20 C50 16 58 26 50 32 C56 38 50 42 46 40Z" fill="${c}" stroke="#3A2010" stroke-width="2" stroke-linejoin="round"/></svg>`;
 L.marker([33.362, 126.531], { icon: svgIcon(MOUNT, 140, 70), interactive: false, keyboard: false }).addTo(illus);
-[[33.42,126.36,"#6FAE6A"],[33.40,126.68,"#5E9E5E"],[33.31,126.40,"#7DB873"],[33.33,126.82,"#6FAE6A"],[33.29,126.27,"#5E9E5E"],[33.46,126.86,"#7DB873"],[33.30,126.64,"#7DB873"]]
+[[33.31,126.40,"#7DB873"],[33.29,126.27,"#5E9E5E"],[33.46,126.86,"#7DB873"]]
   .forEach(([a, b, c]) => L.marker([a, b], { icon: svgIcon(TREE(c), 60, 44), interactive: false, keyboard: false }).addTo(illus));
-const road = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap" });
-$("#roadBtn").onclick = () => {
-  const on = $("#roadBtn").getAttribute("aria-pressed") !== "true";
-  $("#roadBtn").setAttribute("aria-pressed", on);
-  document.body.classList.toggle("road", on);
-  if (on) { map.removeLayer(illus); road.addTo(map); map.setMaxZoom(18); } else { map.removeLayer(road); illus.addTo(map); map.setMaxZoom(13); }
-};
+/* 제주 소품 그림 (그림 파일 이름, 위치, 너비px) */
+const imgDeco = (n, w) => { const s = { "basalt-wall": [442,155], "dol-hareubang": [224,375], jeongnang: [462,237], oreum: [477,191], "sea-waves": [433,168], "tangerine-tree": [385,341] }[n]; const hh = Math.round(w * s[1] / s[0]);
+  return L.divIcon({ html: `<img src="img/icons/${n}.webp" alt="" style="width:${w}px;height:${hh}px;display:block">`, className: "deco", iconSize: [w, hh], iconAnchor: [w / 2, hh / 2] }); };
+[["oreum",33.40,126.69,84],["oreum",33.43,126.42,64],["tangerine-tree",33.33,126.52,46],["basalt-wall",33.34,126.58,66],["dol-hareubang",33.36,126.74,26],["jeongnang",33.43,126.80,60],["sea-waves",33.13,126.62,84],["sea-waves",33.63,126.42,84],["sea-waves",33.20,126.88,64]]
+  .forEach(([n, a, b, w]) => L.marker([a, b], { icon: imgDeco(n, w), interactive: false, keyboard: false, zIndexOffset: -5000 }).addTo(illus));
+
 map.on("zoomend", () => document.body.classList.toggle("z-lo", map.getZoom() < 10.75));
 
 /* ── 상태 ── */
@@ -341,7 +354,7 @@ function renderPeople() {
 }
 
 /* ── 화면 ── */
-const foot = () => `<p class="foot">제작 ${esc(INFO.credit)}</p>`;
+const foot = () => "";
 function homeView() {
   return `<div class="read">
     <div class="hero"><h1>${esc(INFO.title)}</h1><p class="lead">${esc(ABOUT.lead || INFO.subtitle)}</p></div>
@@ -363,13 +376,12 @@ function aboutView() {
     <ol class="steps">${ABOUT.how.map(([b, s]) => `<li><div><b>${esc(b)}</b><span>${esc(s)}</span></div></li>`).join("")}</ol>` : ""}
     <p class="sec-t">참여한 사람들</p>
     <div class="plist-mini">${PEOPLE.map(p => `<button data-p="${p.id}">${ava(p)}<span>${esc(p.name)}</span></button>`).join("")}</div>
-    ${ABOUT.manners && ABOUT.manners.length ? `<p class="sec-t">둘러볼 때</p><ul class="dots">${ABOUT.manners.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
-    <p class="foot">제작 ${esc(INFO.credit)}${ABOUT.org ? `<br>${esc(ABOUT.org)}` : ""}</p></div>`;
+    ${ABOUT.manners && ABOUT.manners.length ? `<p class="sec-t">둘러볼 때</p><ul class="dots">${ABOUT.manners.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}</div>`;
 }
 const placeCard = (p, i, x, href) => `
   <li class="pitem">
     <button class="pitem-head" ${href}><span class="num" style="background:${p.color}">${x.no}</span>
-      <span class="t"><b>${esc(x.name)}</b><small>${x.award ? esc(x.award) + " · " : ""}${esc(area(x.address))}</small></span>
+      <span class="t"><b>${esc(x.name)}</b><small>${x.award ? ic("award-medal") + esc(x.award) + " · " : ""}${esc(area(x.address))}</small></span>
       <img src="${imgPath(p.id, x.photos[0], true)}" alt="" loading="lazy"></button>
     <p>${esc(x.desc)}</p>
     <button class="more" ${href}><span>사진 · 눈여겨볼 점 · 길찾기</span><span><i class="ar">›</i></span></button>
@@ -385,16 +397,23 @@ function personView(p) {
       <p class="lead">${esc(p.summary)}</p>
       <div class="essay">${String(p.detail || "").split(/\n\n+/).map(t => `<p style="margin-bottom:14px">${esc(t)}</p>`).join("")}</div>
     </section>
-    ${p.essay ? `<button class="essaylink" data-essay="1"><small>더 읽기</small><b>${esc(p.essayTitle || "긴 글 읽기")}</b><span><i class="ar">›</i></span></button>` : ""}
-    ${p.tips && p.tips.length ? `<p class="sec-t">둘러보기 팁</p><ul class="dots">${p.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+    ${p.essay ? `<button class="essaylink" data-essay="1">${ic("open-book")}<small>더 읽기</small><b>${esc(p.essayTitle || "긴 글 읽기")}</b><span><i class="ar">›</i></span></button>` : ""}
+    ${p.tips && p.tips.length ? `<p class="sec-t">${ic("lightbulb")}둘러보기 팁</p><ul class="dots">${p.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
     <p class="sec-t">장소 ${list.length}곳</p>
     <ol class="plist">${list.map((x, i) => placeCard(p, i, x, `data-i="${i}"`)).join("")}</ol>`}
+    ${foot()}</div>`;
+}
+function coursesView() {
+  return `<div class="read">
+    <button class="back" data-go="home"><i class="ar">‹</i> 처음으로</button>
+    <h2 style="font-size:26px;margin:10px 0 8px">추천코스</h2>
+    ${COURSES.length ? `<p>여러 사람의 장소를 하루 동선으로 엮은 길입니다.</p><div class="pcards">${COURSES.map(c => `<button class="pcard" data-course="${esc(c.id)}"><span class="ava" style="--pc:${c.color || "#FF5F05"};display:grid;place-items:center;color:#fff;font-weight:700">길</span><span><b>${esc(c.name)}</b><small>${courseStops(c).length}곳</small></span></button>`).join("")}</div>` : `<p class="lead">추천코스를 준비하고 있어요.</p><p>지금은 아래에서 사람을 골라 장소를 둘러보세요.</p>`}
     ${foot()}</div>`;
 }
 function courseView(c) {
   const st = courseStops(c);
   return `<div class="read">
-    <button class="back" data-go="home"><i class="ar">‹</i> 처음으로</button>
+    <button class="back" data-go="courses"><i class="ar">‹</i> 추천코스</button>
     <span class="badge fill" style="background:${c.color || "#FF5F05"};border-color:${c.color || "#FF5F05"}">코스</span>
     <h2 style="font-size:26px;margin:10px 0 8px">${esc(c.name)}</h2>
     ${c.desc ? `<p>${esc(c.desc)}</p>` : ""}
@@ -423,12 +442,12 @@ function placeView(p, i) {
     <button class="back" data-go="person"><i class="ar">‹</i> ${esc(p.name)}의 ${list.length}곳</button>
     <div class="gallery">${x.photos.map((f, k) => `<button data-photo="${k}" aria-label="사진 크게 보기"><img src="${imgPath(p.id, f)}" alt="${esc(x.name)} 사진 ${k + 1}" ${k ? 'loading="lazy"' : ""} decoding="async"></button>`).join("")}</div>
     <div class="ptitle"><span class="num">${x.no}</span><h2>${esc(x.name)}</h2></div>
-    <div class="chips">${x.award ? `<span class="badge fill">${esc(x.award)}</span>` : ""}${x.sub ? `<span class="badge">${esc(x.sub)}</span>` : ""}${x.outside ? `<span class="badge warn">외관만 관람</span>` : ""}</div>
+    <div class="chips">${x.award ? `<span class="badge fill">${ic("award-medal")}${esc(x.award)}</span>` : ""}${x.sub ? `<span class="badge">${esc(x.sub)}</span>` : ""}${x.outside ? `<span class="badge warn">${ic("exterior-eye")}외관만 관람</span>` : ""}${/우도/.test(x.address) ? `<span class="badge">${ic("ferry")}배 타고 가는 곳</span>` : ""}</div>
     <p>${esc(x.desc)}</p>
-    <div class="look"><b>눈여겨보기</b><ul>${x.tip.split("/").map(t => `<li>${esc(t.trim())}</li>`).join("")}</ul></div>
-    <p class="addr">주소 · ${esc(x.address)}</p>
-    <div class="go"><a class="k" href="https://map.kakao.com/link/search/${q}" target="_blank" rel="noopener">카카오맵 길찾기</a><a href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener">네이버 지도</a></div>
-    <p class="src">사진 · ${esc(x.source)}<br>글 · ${esc(p.name)}${p.org ? ` (${esc(p.org)})` : ""}</p>
+    <div class="look"><b>${ic("magnifier")}눈여겨보기</b><ul>${x.tip.split("/").map(t => `<li>${esc(t.trim())}</li>`).join("")}</ul></div>
+    <p class="addr">${ic("address-pin")}<span>${esc(x.address)}</span></p>
+    <div class="go"><a class="k" href="https://map.kakao.com/link/search/${q}" target="_blank" rel="noopener">${ic("directions-arrow")}카카오맵 길찾기</a><a href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener">네이버 지도</a></div>
+    <div class="src"><span>${ic("camera")}<span>사진 · ${esc(x.source)}<br>글 · ${esc(p.name)}${p.org ? ` (${esc(p.org)})` : ""}</span></span></div>
     <div class="pager"><button data-step="-1" ${i === 0 ? "disabled" : ""}><i class="ar">‹</i> 이전 장소</button><button class="next" data-step="1" ${i === list.length - 1 ? "disabled" : ""}>다음 장소 <i class="ar">›</i></button></div></div>`;
 }
 
@@ -436,7 +455,7 @@ function placeView(p, i) {
 function loadEssay(id) {
   if (document.getElementById("essay-" + id)) return;
   const s = document.createElement("script");
-  s.id = "essay-" + id; s.src = "data/essay-" + id + ".js?v=2612180259";
+  s.id = "essay-" + id; s.src = "data/essay-" + id + ".js?v=2612180307";
   s.onload = () => { if (state.view === "essay") render(); };
   document.head.appendChild(s);
 }
@@ -445,7 +464,7 @@ function render() {
   document.documentElement.style.setProperty("--c", p ? p.color : c ? (c.color || "#FF5F05") : "#3A7D44");
   renderPeople();
   const v = $("#view");
-  v.innerHTML = state.view === "about" ? aboutView() : state.view === "person" ? personView(p) : state.view === "place" ? placeView(p, state.place) : state.view === "course" ? courseView(c) : state.view === "essay" ? essayView(p) : homeView();
+  v.innerHTML = state.view === "about" ? aboutView() : state.view === "person" ? personView(p) : state.view === "place" ? placeView(p, state.place) : state.view === "course" ? courseView(c) : state.view === "essay" ? essayView(p) : state.view === "courses" ? coursesView() : homeView();
   v.scrollTop = 0;
   v.querySelectorAll("[data-p]").forEach(b => b.onclick = () => go("person", b.dataset.p));
   v.querySelectorAll("[data-course]").forEach(b => b.onclick = () => go("course", null, null, false, b.dataset.course));
@@ -458,7 +477,7 @@ function render() {
     $("#lbImg").src = imgPath(p.id, x.photos[+b.dataset.photo]); $("#lbImg").alt = x.name;
     $("#lbSrc").textContent = "사진 · " + x.source; $("#lb").classList.add("on");
   });
-  document.body.classList.toggle("mini", state.view === "home" || state.view === "about");
+  document.body.classList.toggle("mini", state.view === "home" || state.view === "about" || state.view === "courses");
   Object.values(courseLines).forEach(l => map.removeLayer(l));
   if (c) courseLines[c.id].addTo(map);
   Object.entries(pins).forEach(([pid, arr]) => arr.forEach((m, i) => {
@@ -480,7 +499,7 @@ function go(view, pid = null, i = null, fromHash = false, cid = null) {
   if (view === "course" && !COURSES.some(x => x.id === cid)) view = "home";
   Object.assign(state, { view, person: view === "person" || view === "place" || view === "essay" ? pid : null, place: view === "place" ? i : null, course: view === "course" ? cid : null });
   if (!fromHash) {
-    const h = view === "about" ? "#about" : view === "person" ? "#" + pid : view === "place" ? `#${pid}/${i + 1}` : view === "essay" ? `#${pid}/essay` : view === "course" ? "#course/" + cid : "";
+    const h = view === "about" ? "#about" : view === "courses" ? "#courses" : view === "person" ? "#" + pid : view === "place" ? `#${pid}/${i + 1}` : view === "essay" ? `#${pid}/essay` : view === "course" ? "#course/" + cid : "";
     try { history.replaceState(null, "", location.href.split("#")[0] + h); } catch (e) {}
     try { if (parent !== window) parent.history.replaceState(null, "", parent.location.pathname + parent.location.search + h); } catch (e) {}
     try { if (parent !== window) parent.postMessage({ type: "watjip-arch-hash", hash: h }, "*"); } catch (e) {}
@@ -492,6 +511,7 @@ function go(view, pid = null, i = null, fromHash = false, cid = null) {
 function fromHash() {
   const [a, n] = decodeURIComponent(location.hash.slice(1)).split("/");
   if (a === "about") return go("about", null, null, true);
+  if (a === "courses") return go("courses", null, null, true);
   if (a === "course") return go("course", null, null, true, n);
   const p = personOf(a), list = listOf(p);
   if (!p) return go("home", null, null, true);
@@ -501,6 +521,7 @@ function fromHash() {
 }
 $("#homeBtn").onclick = () => go("home");
 $("#aboutBtn").onclick = () => go("about");
+$("#courseBtn").onclick = () => go("courses");
 addEventListener("hashchange", fromHash);
 addEventListener("resize", () => { if (!isPC()) setSheet(sheet); map.invalidateSize(); });
 
