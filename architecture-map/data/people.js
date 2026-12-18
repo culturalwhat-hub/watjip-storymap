@@ -69,7 +69,7 @@ window.PEOPLE = [
   { id: "baekseungheon", status: "soon", color: "#FFB800", avatar: "img/people/baekseungheon.webp", name: "백승헌", org: "", intro: "", theme: "" },
   { id: "baekjisuk", status: "soon", color: "#14B8C8", avatar: "img/people/baekjisuk.webp", name: "백지숙", org: "", intro: "", theme: "" },
   { id: "janghanggwon", status: "soon", color: "#FF5A5A", avatar: "img/people/janghanggwon.webp", name: "장항권", org: "", intro: "", theme: "" },
-  { id: "munjuhyeon", status: "soon", color: "#3D7EF5", avatar: "img/people/munjuhyeon.webp", name: "문주현", org: "", intro: "", theme: "" }
+  { id: "munjuhyeon", status: "soon", color: "#3D7EF5", avatar: "img/people/munjuhyeon.webp", name: "문주현", org: "문화기획자", intro: "", theme: "" }
 ];
 
 /* 탐험 코스 (나중에 추가) — 여러 건축가의 장소를 엮은 루트
