@@ -1,5 +1,5 @@
 /* 건축해설지도 — 사람 목록
-   순서: 가나다순. 새 원고가 오면 status "open" + 주제·글 채우고 data/places-아이디.js 추가
+   순서: 자료가 올라온 순서 (이용규 → 김병수 → … → 문주현은 맨 끝). 새 원고가 오면 status "open" + 주제·글 채우고 data/places-아이디.js 추가
    avatar: 상반신 일러스트 (없으면 null → 흰 원)
    color: 사람별 구분 색 (핀·코스선·카드)
    essay: 원고 외에 더 긴 글이 있으면 [{h:"소제목", p:["문단", …]}] */
@@ -36,24 +36,6 @@ window.ABOUT = {
 };
 
 window.PEOPLE = [
-  { id: "kangmyeongsuk", status: "soon", color: "#FF7A3D", avatar: "img/people/kangmyeongsuk.webp", name: "강명숙", org: "", intro: "", theme: "" },
-  { id: "goseongeun", status: "soon", color: "#F0609E", avatar: null, name: "고성은", org: "", intro: "", theme: "" },
-  { id: "kimbyeongsu", status: "open", color: "#22B573", avatar: "img/people/kimbyeongsu.webp",
-    name: "김병수", org: "빌딩워크샵 건축사사무소",
-    intro: "제주의 풍경과 사람 사이를 설계하는 건축가",
-    theme: "제주다운 건축상",
-    summary: "제주다운 건축상을 고르며 만난, 마음에 남은 14곳",
-    detail: "제주다운 건축상은 2014년 제주건축가회가 만든 상으로, 가치가 있는데도 잘 알려지지 않은 채 잊히거나 쉽게 철거되는 건축을 찾아 알리는 데서 출발했다.\n\n그래서 이 상은 건축주나 건축가가 아니라 건축물 그 자체에 주어진다. 백 년 된 초가를 할머니의 삶에 맞춰 고친 집, 마을 주민들이 세운 정미소, 할머니의 집을 감싸 안은 카페처럼 수상작 대부분이 화려한 신축이 아니라 일상의 풍경 속에 오래 자리해 온 건축인 것도 그 때문이다.\n\n2020년부터는 해마다 주제를 정해 제주다움을 다른 각도에서 묻고 있고, 2023년부터는 가치 있는 건축이 삶에서 계속 쓰일 수 있도록 상의 취지를 '보존 및 계승'으로 넓혔다.\n\n한 채의 건축만으로 제주다움을 말하기는 어렵다. 하지만 이런 건축이 열 곳, 스무 곳 쌓여 갈 때 우리는 제주다운 건축이 무엇인지 조금 더 또렷하게 볼 수 있을 것이다. 이 목록은 수상작을 중심으로, 그 과정에서 마음에 남은 장소들을 더해 엮었다.",
-    tips: [
-      "각각의 건물이 어떤 면에서 제주다움을 가지고 있을지 고민하면서 보기",
-      "해마다 다른 화두(외부공간, 공공성, 동시대성, 애착이 있는 장소, 제주의 집 등)를 알고 보면 같은 돌담과 창고도 다르게 읽힘",
-      "영평동 주택·빌레낭집 등 개인 주택은 외관만 관람, 카페·미술관·정원은 운영시간 확인 후 방문",
-      "번호는 제주시에서 출발해 동쪽으로 섬을 한 바퀴 도는 순서. 다 돌기보다 시간에 맞는 구간을 골라 보기"
-    ],
-    places: "kimbyeongsu" },
-  { id: "munjuhyeon", status: "soon", color: "#3D7EF5", avatar: "img/people/munjuhyeon.webp", name: "문주현", org: "", intro: "", theme: "" },
-  { id: "baekseungheon", status: "soon", color: "#FFB800", avatar: "img/people/baekseungheon.webp", name: "백승헌", org: "", intro: "", theme: "" },
-  { id: "baekjisuk", status: "soon", color: "#14B8C8", avatar: "img/people/baekjisuk.webp", name: "백지숙", org: "", intro: "", theme: "" },
   { id: "leeyonggyu", status: "open", color: "#8B6CF0", avatar: "img/people/leeyonggyu.webp",
     name: "이용규", org: "제주대학교 건축학과 교수",
     intro: "거주공간학을 바탕으로 제주의 지속가능한 주거시스템과 주거환경계획을 연구하는 건축가",
@@ -67,9 +49,27 @@ window.PEOPLE = [
       "사유지나 용도가 바뀐 곳은 외관만 관람, 차도 주변에서는 안전에 유의",
       "목록은 2024년 조사 기준. 우도는 배편 이용"
     ],
-    essay: "leeyonggyu",
+    essay: "leeyonggyu", essayTitle: "제주의 근대건축과 돔형 버스정류장",
     places: "leeyonggyu" },
+  { id: "kimbyeongsu", status: "open", color: "#22B573", avatar: "img/people/kimbyeongsu.webp",
+    name: "김병수", org: "빌딩워크샵 건축사사무소",
+    intro: "제주의 풍경과 사람 사이를 설계하는 건축가",
+    theme: "제주다운 건축상",
+    summary: "제주다운 건축상을 고르며 만난, 마음에 남은 14곳",
+    detail: "제주다운 건축상은 2014년 제주건축가회가 만든 상으로, 가치가 있는데도 잘 알려지지 않은 채 잊히거나 쉽게 철거되는 건축을 찾아 알리는 데서 출발했다.\n\n그래서 이 상은 건축주나 건축가가 아니라 건축물 그 자체에 주어진다. 백 년 된 초가를 할머니의 삶에 맞춰 고친 집, 마을 주민들이 세운 정미소, 할머니의 집을 감싸 안은 카페처럼 수상작 대부분이 화려한 신축이 아니라 일상의 풍경 속에 오래 자리해 온 건축인 것도 그 때문이다.\n\n2020년부터는 해마다 주제를 정해 제주다움을 다른 각도에서 묻고 있고, 2023년부터는 가치 있는 건축이 삶에서 계속 쓰일 수 있도록 상의 취지를 '보존 및 계승'으로 넓혔다.\n\n한 채의 건축만으로 제주다움을 말하기는 어렵다. 하지만 이런 건축이 열 곳, 스무 곳 쌓여 갈 때 우리는 제주다운 건축이 무엇인지 조금 더 또렷하게 볼 수 있을 것이다. 이 목록은 수상작을 중심으로, 그 과정에서 마음에 남은 장소들을 더해 엮었다.",
+    tips: [
+      "각각의 건물이 어떤 면에서 제주다움을 가지고 있을지 고민하면서 보기",
+      "해마다 다른 화두(외부공간, 공공성, 동시대성, 애착이 있는 장소, 제주의 집 등)를 알고 보면 같은 돌담과 창고도 다르게 읽힘",
+      "영평동 주택·빌레낭집 등 개인 주택은 외관만 관람, 카페·미술관·정원은 운영시간 확인 후 방문",
+      "번호는 제주시에서 출발해 동쪽으로 섬을 한 바퀴 도는 순서. 다 돌기보다 시간에 맞는 구간을 골라 보기"
+    ],
+    places: "kimbyeongsu" },
+  { id: "kangmyeongsuk", status: "soon", color: "#FF7A3D", avatar: "img/people/kangmyeongsuk.webp", name: "강명숙", org: "", intro: "", theme: "" },
+  { id: "goseongeun", status: "soon", color: "#F0609E", avatar: null, name: "고성은", org: "", intro: "", theme: "" },
+  { id: "baekseungheon", status: "soon", color: "#FFB800", avatar: "img/people/baekseungheon.webp", name: "백승헌", org: "", intro: "", theme: "" },
+  { id: "baekjisuk", status: "soon", color: "#14B8C8", avatar: "img/people/baekjisuk.webp", name: "백지숙", org: "", intro: "", theme: "" },
   { id: "janghanggwon", status: "soon", color: "#FF5A5A", avatar: "img/people/janghanggwon.webp", name: "장항권", org: "", intro: "", theme: "" },
+  { id: "munjuhyeon", status: "soon", color: "#3D7EF5", avatar: "img/people/munjuhyeon.webp", name: "문주현", org: "", intro: "", theme: "" }
 ];
 
 /* 탐험 코스 (나중에 추가) — 여러 건축가의 장소를 엮은 루트
