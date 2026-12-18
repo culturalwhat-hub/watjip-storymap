@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#A9D3E3">
 <title>건축해설지도</title>
 <meta name="description" content="제주 건축가 8명이 각자의 시선으로 고른 제주의 건축. 휴대폰으로 보는 건축해설지도">
-<link rel="preload" href="fonts/NanumSquareR-sub.woff2?v=2612180323" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="lib/leaflet.css?v=2612180323">
+<link rel="preload" href="fonts/NanumSquareR-sub.woff2?v=2612180331" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="lib/leaflet.css?v=2612180331">
 <style>
 /* 나눔스퀘어 (자주 쓰는 한글 2,350자만 남긴 가벼운 파일, 없는 글자는 기기 글꼴로) */
-@font-face{font-family:"NanumSquareW";font-weight:400;font-display:swap;src:url(fonts/NanumSquareR-sub.woff2?v=2612180323) format("woff2")}
-@font-face{font-family:"NanumSquareW";font-weight:700 900;font-display:swap;src:url(fonts/NanumSquareEB-sub.woff2?v=2612180323) format("woff2")}
+@font-face{font-family:"NanumSquareW";font-weight:400;font-display:swap;src:url(fonts/NanumSquareR-sub.woff2?v=2612180331) format("woff2")}
+@font-face{font-family:"NanumSquareW";font-weight:700 900;font-display:swap;src:url(fonts/NanumSquareEB-sub.woff2?v=2612180331) format("woff2")}
 :root{
   --ink:#3A2010; --ink2:#6B5040; --paper:#FBF6EA; --sand:#F5EEE0; --line:#E4D8C2;
   --sea:#A9D3E3; --land:#EDE38C; --orange:#FF5F05;
@@ -231,11 +231,11 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
   <button class="btn" id="lbClose">닫기</button>
 </div>
 
-<script src="lib/leaflet.js?v=2612180323"></script>
-<script src="data/jeju-outline.js?v=2612180323"></script>
-<script src="data/people.js?v=2612180323"></script>
-<script src="data/places-kimbyeongsu.js?v=2612180323"></script>
-<script src="data/places-leeyonggyu.js?v=2612180323"></script>
+<script src="lib/leaflet.js?v=2612180331"></script>
+<script src="data/jeju-outline.js?v=2612180331"></script>
+<script src="data/people.js?v=2612180331"></script>
+<script src="data/places-kimbyeongsu.js?v=2612180331"></script>
+<script src="data/places-leeyonggyu.js?v=2612180331"></script>
 <script>
 /* 건축해설지도 — 화면 코드. 사람·장소·소개·코스 글은 data/ 폴더에서만 고칩니다. */
 (function(){
@@ -445,14 +445,14 @@ function placeView(p, i) {
     <div class="go"><a class="k" href="https://map.kakao.com/link/search/${q}" target="_blank" rel="noopener">${ic("directions-arrow")}카카오맵 길찾기</a><a href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener">네이버 지도</a></div>
     <div class="src"><span>${ic("camera")}<span>사진 · ${esc(x.source)}<br>글 · ${esc(p.name)}${p.org ? ` (${esc(p.org)})` : ""}</span></span></div>
     <div class="pager"><button data-step="-1" ${i === 0 ? "disabled" : ""}><i class="ar">‹</i> 이전 장소</button><button class="next" data-step="1" ${i === list.length - 1 ? "disabled" : ""}>다음 장소 <i class="ar">›</i></button></div>
-    <button class="tolist" data-go="person"><i class="ar">‹</i> ${esc(p.name)}의 ${list.length}곳 목록으로</button></div>`;
+    <button class="tolist" data-go="person"><i class="ar">‹</i> 이전 목록으로</button></div>`;
 }
 
 /* 긴 글은 열 때만 불러옴 (처음 여는 속도를 위해) */
 function loadEssay(id) {
   if (document.getElementById("essay-" + id)) return;
   const s = document.createElement("script");
-  s.id = "essay-" + id; s.src = "data/essay-" + id + ".js?v=2612180323";
+  s.id = "essay-" + id; s.src = "data/essay-" + id + ".js?v=2612180331";
   s.onload = () => { if (state.view === "essay") render(); };
   document.head.appendChild(s);
 }
