@@ -236,6 +236,7 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
 <script src="data/people.js?v=2612180333"></script>
 <script src="data/places-kimbyeongsu.js?v=2612180333"></script>
 <script src="data/places-leeyonggyu.js?v=2612180333"></script>
+<script src="data/places-janghanggwon.js?v=2612200040"></script>
 <script>
 /* 건축해설지도 — 화면 코드. 사람·장소·소개·코스 글은 data/ 폴더에서만 고칩니다. */
 (function(){
@@ -378,9 +379,9 @@ const placeCard = (p, i, x, href) => `
   <li class="pitem">
     <button class="pitem-head" ${href}><span class="num" style="background:${p.color}">${x.no}</span>
       <span class="t"><b>${esc(x.name)}</b><small>${x.award ? ic("award-medal") + esc(x.award) + " · " : ""}${esc(area(x.address))}</small></span>
-      <img src="${imgPath(p.id, x.photos[0], true)}" alt="" loading="lazy"></button>
-    <p>${esc(x.desc)}</p>
-    <button class="more" ${href}><span>사진 · 눈여겨볼 점 · 길찾기</span><span><i class="ar">›</i></span></button>
+      ${x.photos && x.photos.length ? `<img src="${imgPath(p.id, x.photos[0], true)}" alt="" loading="lazy">` : ""}</button>
+    ${x.desc ? `<p>${esc(x.desc)}</p>` : ""}
+    <button class="more" ${href}><span>${x.photos && x.photos.length ? "사진 · " : ""}${x.tip ? "눈여겨볼 점 · " : ""}길찾기</span><span><i class="ar">›</i></span></button>
   </li>`;
 function personView(p) {
   const list = listOf(p);
@@ -436,13 +437,13 @@ function placeView(p, i) {
   const list = listOf(p), x = list[i], q = encodeURIComponent(x.address);
   return `<div class="read">
     <button class="back" data-go="person"><i class="ar">‹</i> ${esc(p.name)}의 ${list.length}곳</button>
-    <div class="gallery">${x.photos.map((f, k) => `<button data-photo="${k}" aria-label="사진 크게 보기"><img src="${imgPath(p.id, f)}" alt="${esc(x.name)} 사진 ${k + 1}" ${k ? 'loading="lazy"' : ""} decoding="async"></button>`).join("")}</div>
+    ${x.photos && x.photos.length ? `<div class="gallery">${x.photos.map((f, k) => `<button data-photo="${k}" aria-label="사진 크게 보기"><img src="${imgPath(p.id, f)}" alt="${esc(x.name)} 사진 ${k + 1}" ${k ? 'loading="lazy"' : ""} decoding="async"></button>`).join("")}</div>` : ""}
     <div class="ptitle"><span class="num">${x.no}</span><h2>${esc(x.name)}</h2></div>
     <div class="chips">${x.award ? `<span class="badge fill">${ic("award-medal")}${esc(x.award)}</span>` : ""}${x.sub ? `<span class="badge">${esc(x.sub)}</span>` : ""}${x.outside ? `<span class="badge warn">${ic("exterior-eye")}외관만 관람</span>` : ""}${/우도/.test(x.address) ? `<span class="badge">${ic("ferry")}배 타고 가는 곳</span>` : ""}</div>
-    <p>${esc(x.desc)}</p>
-    <div class="look"><b>${ic("magnifier")}눈여겨보기</b><ul>${x.tip.split("/").map(t => `<li>${esc(t.trim())}</li>`).join("")}</ul></div>
+    ${x.desc ? `<p>${esc(x.desc)}</p>` : ""}
+    ${x.tip ? `<div class="look"><b>${ic("magnifier")}눈여겨보기</b><ul>${x.tip.split("/").map(t => `<li>${esc(t.trim())}</li>`).join("")}</ul></div>` : ""}
     <div class="addr">${ic("address-pin")}<span>${esc(x.address)}</span><span class="go"><a class="k" href="https://map.kakao.com/link/search/${q}" target="_blank" rel="noopener" aria-label="카카오맵 길찾기">카카오맵</a><a href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener" aria-label="네이버 지도 길찾기">네이버</a></span></div>
-    <div class="src"><span>${ic("camera")}<span>사진 · ${esc(x.source)}<br>글 · ${esc(p.name)}${p.org ? ` (${esc(p.org)})` : ""}</span></span></div>
+    <div class="src"><span>${ic("camera")}<span>${x.source ? `사진 · ${esc(x.source)}<br>` : ""}글 · ${esc(p.name)}${p.org ? ` (${esc(p.org)})` : ""}</span></span></div>
     <div class="pager"><button data-step="-1" ${i === 0 ? "disabled" : ""}><i class="ar">‹</i> 이전 장소</button><button class="next" data-step="1" ${i === list.length - 1 ? "disabled" : ""}>다음 장소 <i class="ar">›</i></button></div>
     <button class="tolist" data-go="person"><i class="ar">‹</i> 이전 목록으로</button></div>`;
 }
