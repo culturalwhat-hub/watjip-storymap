@@ -61,16 +61,17 @@ img{display:block;max-width:100%}
 .panel.dragging{transition:none}
 .grab{flex:none;height:26px;display:grid;place-items:center;touch-action:none;cursor:grab}
 .grab::before{content:"";width:46px;height:5px;border-radius:3px;background:#CDBFA6}
-.people{flex:none;display:flex;gap:6px;overflow-x:auto;padding:7px 12px 8px;scrollbar-width:none;border-bottom:1.5px dashed var(--line)}
+.people{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;overflow:hidden;padding:8px 8px 8px;scrollbar-width:none;border-bottom:1.5px dashed var(--line)}
 .people::-webkit-scrollbar{display:none}
-.pbtn{flex:none;width:62px;display:flex;flex-direction:column;align-items:center;gap:9px;font-size:11.5px;font-weight:500;color:var(--ink2)}
+.pbtn{min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:11px;font-weight:500;color:var(--ink2)}
 .ava{width:50px;height:50px;border-radius:50%;background:var(--pc,#fff);border:2.5px solid var(--ink);overflow:hidden;position:relative;flex:none}
 .ava img{position:absolute;left:4%;bottom:-2%;width:92%;height:auto}
 .ava.blank{background:#fff}
-.pbtn.on .ava{box-shadow:0 0 0 2.5px var(--paper),0 0 0 5.5px var(--pc)}
+.pbtn .ava{width:min(50px,calc(100% - 9px));height:auto;aspect-ratio:1/1;border-width:2px}
+.pbtn.on .ava{box-shadow:0 0 0 2px var(--paper),0 0 0 4.5px var(--pc)}
 .pbtn.on{color:var(--ink);font-weight:700}
-.pbtn .nm{max-width:58px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.all .ava{background:var(--paper);display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--ink)}
+.pbtn .nm{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:clip;letter-spacing:-.3px}
+.all .ava{background:var(--paper);display:grid;place-items:center;font-weight:700;font-size:clamp(10px,3vw,13px);color:var(--ink)}
 .view{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:18px 20px calc(96px + env(safe-area-inset-bottom))}
 .read{max-width:640px;margin:0 auto}
 /* 글을 읽을 땐 사람 줄을 접어 읽는 칸을 넓힘 */
@@ -82,7 +83,7 @@ img{display:block;max-width:100%}
 @media (min-width:900px){
   .panel{top:calc(var(--top-h) + env(safe-area-inset-top));bottom:0;left:0;right:auto;width:var(--panel-w);height:auto!important;border-top:0;border-right:2px solid var(--ink);border-radius:0;box-shadow:none}
   .grab,.mapbtn{display:none!important}
-  .panel.reading .people{display:flex}
+  .panel.reading .people{display:grid}
   .people{padding-top:12px}
   .view{padding:24px 32px 48px}
   #map{left:var(--panel-w)}
