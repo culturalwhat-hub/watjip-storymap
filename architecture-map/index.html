@@ -167,6 +167,15 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
 .gallery::-webkit-scrollbar{display:none}
 .gallery button{flex:none;width:88%;scroll-snap-align:center;border-radius:14px;overflow:hidden;border:2px solid var(--ink);background:var(--sand);aspect-ratio:4/3}
 .gallery img{width:100%;height:100%;object-fit:cover}
+.gwrap{position:relative}
+.gnav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:rgba(255,255,255,.92);color:var(--ink);font-size:24px;line-height:1;display:grid;place-items:center;cursor:pointer;z-index:2}
+.gnav:disabled{opacity:0;pointer-events:none}
+.gnav .ar{font-size:26px;line-height:1;margin:0 0 3px;color:var(--ink)}
+.gnav.prev{left:4px}.gnav.next{right:4px}
+.gcount{position:absolute;right:14px;bottom:10px;background:rgba(58,32,16,.78);color:#fff;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;pointer-events:none}
+.lbrow{display:flex;align-items:center;gap:10px;max-width:100%}
+.lbrow .gnav{position:static;transform:none;flex:none}
+.lightbox .lbrow img{min-width:0;max-width:calc(100vw - 140px)}
 .ptitle{display:flex;gap:10px;align-items:center;margin:18px 0 6px}
 .ptitle .num{width:38px;height:38px;font-size:16px}
 .ptitle h2{font-size:25px}
@@ -226,7 +235,7 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
 <button class="mapbtn" id="mapBtn">지도 보기</button>
 
 <div class="lightbox" id="lb" role="dialog" aria-modal="true">
-  <img id="lbImg" alt="">
+  <div class="lbrow"><button class="gnav prev" id="lbPrev" aria-label="이전 사진"><i class="ar">‹</i></button><img id="lbImg" alt=""><button class="gnav next" id="lbNext" aria-label="다음 사진"><i class="ar">›</i></button></div>
   <p id="lbSrc"></p>
   <button class="btn" id="lbClose">닫기</button>
 </div>
@@ -439,7 +448,7 @@ function placeView(p, i) {
   const list = listOf(p), x = list[i], q = encodeURIComponent(x.address);
   return `<div class="read">
     <button class="back" data-go="person"><i class="ar">‹</i> ${esc(p.name)}의 ${list.length}곳</button>
-    ${x.photos && x.photos.length ? `<div class="gallery">${x.photos.map((f, k) => `<button data-photo="${k}" aria-label="사진 크게 보기"><img src="${imgPath(p.id, f)}" alt="${esc(x.name)} 사진 ${k + 1}" ${k ? 'loading="lazy"' : ""} decoding="async"></button>`).join("")}</div>` : ""}
+    ${x.photos && x.photos.length ? `<div class="gwrap"><div class="gallery">${x.photos.map((f, k) => `<button data-photo="${k}" aria-label="사진 크게 보기"><img src="${imgPath(p.id, f)}" alt="${esc(x.name)} 사진 ${k + 1}" ${k ? 'loading="lazy"' : ""} decoding="async"></button>`).join("")}</div>${x.photos.length > 1 ? `<button class="gnav prev" data-g="-1" aria-label="이전 사진" disabled><i class="ar">‹</i></button><button class="gnav next" data-g="1" aria-label="다음 사진"><i class="ar">›</i></button><span class="gcount">1 / ${x.photos.length}</span>` : ""}</div>` : ""}
     <div class="ptitle"><span class="num">${x.no}</span><h2>${esc(x.name)}</h2></div>
     <div class="chips">${x.award ? `<span class="badge fill">${ic("award-medal")}${esc(x.award)}</span>` : ""}${x.sub ? `<span class="badge">${esc(x.sub)}</span>` : ""}${x.outside ? `<span class="badge warn">${ic("exterior-eye")}외관만 관람</span>` : ""}${/우도/.test(x.address) ? `<span class="badge">${ic("ferry")}배 타고 가는 곳</span>` : ""}</div>
     ${x.desc ? `<p>${esc(x.desc)}</p>` : ""}
@@ -476,11 +485,17 @@ function render() {
   });
   v.querySelectorAll("[data-essay]").forEach(b => b.onclick = () => go("essay", p.id));
   v.querySelectorAll("[data-step]").forEach(b => b.onclick = () => go("place", p.id, state.place + +b.dataset.step));
-  v.querySelectorAll("[data-photo]").forEach(b => b.onclick = () => {
-    const x = listOf(p)[state.place];
-    $("#lbImg").src = imgPath(p.id, x.photos[+b.dataset.photo]); $("#lbImg").alt = x.name;
-    $("#lbSrc").textContent = "사진 · " + x.source; $("#lb").classList.add("on");
-  });
+  v.querySelectorAll("[data-photo]").forEach(b => b.onclick = () => openLb(p, listOf(p)[state.place], +b.dataset.photo));
+  const gal = v.querySelector(".gallery");
+  if (gal) {
+    const items = [...gal.children], cur = () => Math.round(gal.scrollLeft / (items[1] ? items[1].offsetLeft - items[0].offsetLeft : 1));
+    const sync = () => { const k = Math.max(0, Math.min(items.length - 1, cur())), cnt = v.querySelector(".gcount");
+      if (cnt) cnt.textContent = `${k + 1} / ${items.length}`;
+      v.querySelectorAll("[data-g]").forEach(b => b.disabled = b.dataset.g < 0 ? k === 0 : k === items.length - 1); };
+    gal.addEventListener("scroll", () => requestAnimationFrame(sync), { passive: true });
+    v.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { const k = Math.max(0, Math.min(items.length - 1, cur() + +b.dataset.g));
+      gal.scrollTo({ left: items[k].offsetLeft - items[0].offsetLeft, behavior: "smooth" }); });
+  }
   document.body.classList.toggle("mini", state.view === "home" || state.view === "about" || state.view === "courses");
   Object.values(courseLines).forEach(l => map.removeLayer(l));
   if (c) courseLines[c.id].addTo(map);
@@ -494,6 +509,19 @@ function render() {
     if (te) { te.classList.toggle("on", on); te.classList.toggle("dim", !!state.person && pid !== state.person); }
   }));
 }
+/* 사진 크게 보기: 좌우 버튼·키보드 화살표로 넘김 */
+const lb = { p: null, x: null, k: 0 };
+function openLb(p, x, k) { Object.assign(lb, { p, x, k }); showLb(); $("#lb").classList.add("on"); }
+function showLb() {
+  const n = lb.x.photos.length; lb.k = (lb.k + n) % n;
+  $("#lbImg").src = imgPath(lb.p.id, lb.x.photos[lb.k]); $("#lbImg").alt = `${lb.x.name} 사진 ${lb.k + 1}`;
+  $("#lbSrc").textContent = (n > 1 ? `${lb.k + 1} / ${n} · ` : "") + (lb.x.source ? "사진 · " + lb.x.source : "");
+  $("#lbPrev").style.display = $("#lbNext").style.display = n > 1 ? "" : "none";
+}
+$("#lbPrev").onclick = e => { e.stopPropagation(); lb.k--; showLb(); };
+$("#lbNext").onclick = e => { e.stopPropagation(); lb.k++; showLb(); };
+document.addEventListener("keydown", e => { if (!$("#lb").classList.contains("on")) return;
+  if (e.key === "ArrowLeft") { lb.k--; showLb(); } else if (e.key === "ArrowRight") { lb.k++; showLb(); } else if (e.key === "Escape") $("#lb").classList.remove("on"); });
 $("#lbClose").onclick = $("#lb").onclick = e => { if (e.target.id !== "lbImg") $("#lb").classList.remove("on"); };
 
 /* ── 이동: #about, #사람, #사람/번호, #course/아이디 로 바로 열 수 있음 ── */
