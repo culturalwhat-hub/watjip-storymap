@@ -204,6 +204,7 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
 .go a{height:36px;padding:0 11px;border-radius:18px;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;text-decoration:none;font-weight:700;font-size:13px;background:#fff;color:var(--ink)}
 .go a.k{background:#FEE500}
 .src{font-size:13px;color:var(--ink2);margin-top:14px;line-height:1.6}
+.src .sep{display:inline-block;width:14px}
 .pager{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:24px}
 .pager button{height:50px;border-radius:25px;border:2px solid var(--ink);background:#fff;font-weight:700;font-size:14.5px}
 .pager button.next{background:var(--c);color:#fff}
@@ -456,7 +457,7 @@ function placeView(p, i) {
     ${x.desc ? `<p>${esc(x.desc)}</p>` : ""}
     ${x.tip ? `<div class="look"><b>${ic("magnifier")}눈여겨보기</b><ul>${x.tip.split("/").map(t => `<li>${esc(t.trim())}</li>`).join("")}</ul></div>` : ""}
     <div class="addr">${ic("address-pin")}<span>${esc(x.address)}</span><span class="go"><a class="k" href="https://map.kakao.com/link/search/${q}" target="_blank" rel="noopener" aria-label="카카오맵 길찾기">카카오맵</a><a href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener" aria-label="네이버지도 길찾기">네이버지도</a></span></div>
-    <div class="src"><span>${ic("camera")}<span>${x.source ? `사진 · ${esc(x.source)}<br>` : ""}글 · ${esc(p.name)}</span></span></div>
+    <div class="src"><span>${ic("camera")}<span>${x.source ? `사진 · ${esc(x.source)}<span class="sep"></span>` : ""}글 · ${esc(p.name)}</span></span></div>
     <div class="pager"><button data-step="-1" ${i === 0 ? "disabled" : ""}><i class="ar">‹</i> 이전 장소</button><button class="next" data-step="1" ${i === list.length - 1 ? "disabled" : ""}>다음 장소 <i class="ar">›</i></button></div>
     <button class="tolist" data-go="person"><i class="ar">‹</i> 이전 목록으로</button></div>`;
 }
