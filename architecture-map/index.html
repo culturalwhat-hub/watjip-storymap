@@ -168,9 +168,9 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
 .gallery button{flex:none;width:88%;scroll-snap-align:center;border-radius:14px;overflow:hidden;border:2px solid var(--ink);background:var(--sand);aspect-ratio:4/3}
 .gallery img{width:100%;height:100%;object-fit:cover}
 .gwrap{position:relative}
-.gnav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:rgba(255,255,255,.92);color:var(--ink);font-size:24px;line-height:1;display:grid;place-items:center;cursor:pointer;z-index:2}
+.gnav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:rgba(255,255,255,.92);color:var(--ink);padding:0;display:grid;place-items:center;cursor:pointer;z-index:2}
 .gnav:disabled{opacity:0;pointer-events:none}
-.gnav .ar{font-size:26px;line-height:1;margin:0 0 3px;color:var(--ink)}
+.gnav svg{display:block}
 .gnav.prev{left:4px}.gnav.next{right:4px}
 .gcount{position:absolute;right:14px;bottom:10px;background:rgba(58,32,16,.78);color:#fff;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;pointer-events:none}
 .lbrow{display:flex;align-items:center;gap:10px;max-width:100%}
@@ -235,7 +235,7 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
 <button class="mapbtn" id="mapBtn">지도 보기</button>
 
 <div class="lightbox" id="lb" role="dialog" aria-modal="true">
-  <div class="lbrow"><button class="gnav prev" id="lbPrev" aria-label="이전 사진"><i class="ar">‹</i></button><img id="lbImg" alt=""><button class="gnav next" id="lbNext" aria-label="다음 사진"><i class="ar">›</i></button></div>
+  <div class="lbrow"><button class="gnav prev" id="lbPrev" aria-label="이전 사진"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15.5 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><img id="lbImg" alt=""><button class="gnav next" id="lbNext" aria-label="다음 사진"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8.5 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   <p id="lbSrc"></p>
   <button class="btn" id="lbClose">닫기</button>
 </div>
@@ -448,7 +448,7 @@ function placeView(p, i) {
   const list = listOf(p), x = list[i], q = encodeURIComponent(x.address);
   return `<div class="read">
     <button class="back" data-go="person"><i class="ar">‹</i> ${esc(p.name)}의 ${list.length}곳</button>
-    ${x.photos && x.photos.length ? `<div class="gwrap"><div class="gallery">${x.photos.map((f, k) => `<button data-photo="${k}" aria-label="사진 크게 보기"><img src="${imgPath(p.id, f)}" alt="${esc(x.name)} 사진 ${k + 1}" ${k ? 'loading="lazy"' : ""} decoding="async"></button>`).join("")}</div>${x.photos.length > 1 ? `<button class="gnav prev" data-g="-1" aria-label="이전 사진" disabled><i class="ar">‹</i></button><button class="gnav next" data-g="1" aria-label="다음 사진"><i class="ar">›</i></button><span class="gcount">1 / ${x.photos.length}</span>` : ""}</div>` : ""}
+    ${x.photos && x.photos.length ? `<div class="gwrap"><div class="gallery">${x.photos.map((f, k) => `<button data-photo="${k}" aria-label="사진 크게 보기"><img src="${imgPath(p.id, f)}" alt="${esc(x.name)} 사진 ${k + 1}" ${k ? 'loading="lazy"' : ""} decoding="async"></button>`).join("")}</div>${x.photos.length > 1 ? `<button class="gnav prev" data-g="-1" aria-label="이전 사진" disabled><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15.5 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="gnav next" data-g="1" aria-label="다음 사진"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8.5 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="gcount">1 / ${x.photos.length}</span>` : ""}</div>` : ""}
     <div class="ptitle"><span class="num">${x.no}</span><h2>${esc(x.name)}</h2></div>
     <div class="chips">${x.award ? `<span class="badge fill">${ic("award-medal")}${esc(x.award)}</span>` : ""}${x.sub ? `<span class="badge">${esc(x.sub)}</span>` : ""}${x.outside ? `<span class="badge warn">${ic("exterior-eye")}외관만 관람</span>` : ""}${/우도/.test(x.address) ? `<span class="badge">${ic("ferry")}배 타고 가는 곳</span>` : ""}</div>
     ${x.desc ? `<p>${esc(x.desc)}</p>` : ""}
