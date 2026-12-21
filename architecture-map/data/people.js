@@ -89,7 +89,7 @@ window.PEOPLE = [
       "같은 마을의 돌집과 다른 마을의 돌집에서 공통점과 차이점 발견하기"
     ],
     places: "baekjisuk" },
-  { id: "goseongeun", status: "open", color: "#F0609E", avatar: null,
+  { id: "goseongeun", status: "open", color: "#F0609E", avatar: "img/people/goseongeun.webp",
     name: "고성은", org: "고글 건축사사무소",
     intro: "장소에 대한 자연스러움을 찾고 어울림을 만들고자 고민하는 건축가",
     theme: "잠시 쉬어가는 산책길과 그리고 꽃 길",
