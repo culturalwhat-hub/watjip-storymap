@@ -10,8 +10,8 @@
 <link rel="stylesheet" href="lib/leaflet.css?v=2612180333">
 <style>
 /* 나눔스퀘어 (자주 쓰는 한글 2,350자만 남긴 가벼운 파일, 없는 글자는 기기 글꼴로) */
-@font-face{font-family:"NanumSquareW";font-weight:400;font-display:swap;src:url(fonts/NanumSquareR-sub.woff2?v=2612180333) format("woff2")}
-@font-face{font-family:"NanumSquareW";font-weight:700 900;font-display:swap;src:url(fonts/NanumSquareEB-sub.woff2?v=2612180333) format("woff2")}
+@font-face{font-family:"NanumSquareW";font-weight:400;font-display:swap;ascent-override:88%;descent-override:22%;line-gap-override:0%;src:url(fonts/NanumSquareR-sub.woff2?v=2612180333) format("woff2")}
+@font-face{font-family:"NanumSquareW";font-weight:700 900;font-display:swap;ascent-override:88%;descent-override:22%;line-gap-override:0%;src:url(fonts/NanumSquareEB-sub.woff2?v=2612180333) format("woff2")}
 :root{
   --ink:#3A2010; --ink2:#6B5040; --paper:#FBF6EA; --sand:#F5EEE0; --line:#E4D8C2;
   --sea:#A9D3E3; --land:#EDE38C; --orange:#FF5F05;
@@ -93,7 +93,7 @@ p{font-size:17px;line-height:1.85}
 .lead{font-size:16px;line-height:1.75;color:var(--ink2)}
 .sec-t{font-size:14px;font-weight:700;color:var(--ink2);margin:30px 0 12px;display:flex;align-items:center;gap:8px}
 .sec-t::after{content:"";flex:1;height:1.5px;background:var(--line)}
-.badge{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:12px;border:1.5px solid var(--ink);background:#fff;vertical-align:middle}
+.badge{display:inline-flex;align-items:center;gap:3px;min-height:28px;line-height:1.2;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:12px;border:1.5px solid var(--ink);background:#fff;vertical-align:middle}
 .badge.fill{background:var(--c);color:#fff;border-color:var(--c)}
 .badge.warn{background:#FCE7D6;border-color:#C85C14;color:#8A3C0A}
 .back{display:inline-flex;align-items:center;height:44px;padding:0 12px 0 6px;margin:-10px 0 4px -6px;border-radius:22px;font-size:14.5px;font-weight:700;color:var(--ink2)}
@@ -186,7 +186,7 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
 /* 아이콘 (원본 비율 유지) */
 .ic{display:inline-block;width:auto;height:22px;flex:none;vertical-align:-5px}
 .tbtn .ic{height:22px}
-.badge .ic{height:18px;vertical-align:-4px;margin-right:3px}
+.badge .ic{height:18px;vertical-align:0;margin:0;flex:none}
 .sec-t .ic{height:22px}
 .addr,.src span{display:flex;gap:8px;align-items:flex-start}
 .addr .ic,.src .ic{height:20px;margin-top:2px}
@@ -453,7 +453,7 @@ function placeView(p, i) {
     <div class="chips">${x.award ? `<span class="badge fill">${ic("award-medal")}${esc(x.award)}</span>` : ""}${x.sub ? `<span class="badge">${esc(x.sub)}</span>` : ""}${x.outside ? `<span class="badge warn">${ic("exterior-eye")}외관만 관람</span>` : ""}${/우도/.test(x.address) ? `<span class="badge">${ic("ferry")}배 타고 가는 곳</span>` : ""}</div>
     ${x.desc ? `<p>${esc(x.desc)}</p>` : ""}
     ${x.tip ? `<div class="look"><b>${ic("magnifier")}눈여겨보기</b><ul>${x.tip.split("/").map(t => `<li>${esc(t.trim())}</li>`).join("")}</ul></div>` : ""}
-    <div class="addr">${ic("address-pin")}<span>${esc(x.address)}</span><span class="go"><a class="k" href="https://map.kakao.com/link/search/${q}" target="_blank" rel="noopener" aria-label="카카오맵 길찾기">카카오맵</a><a href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener" aria-label="네이버 지도 길찾기">네이버</a></span></div>
+    <div class="addr">${ic("address-pin")}<span>${esc(x.address)}</span><span class="go"><a class="k" href="https://map.kakao.com/link/search/${q}" target="_blank" rel="noopener" aria-label="카카오맵 길찾기">카카오맵</a><a href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener" aria-label="네이버지도 길찾기">네이버지도</a></span></div>
     <div class="src"><span>${ic("camera")}<span>${x.source ? `사진 · ${esc(x.source)}<br>` : ""}글 · ${esc(p.name)}</span></span></div>
     <div class="pager"><button data-step="-1" ${i === 0 ? "disabled" : ""}><i class="ar">‹</i> 이전 장소</button><button class="next" data-step="1" ${i === list.length - 1 ? "disabled" : ""}>다음 장소 <i class="ar">›</i></button></div>
     <button class="tolist" data-go="person"><i class="ar">‹</i> 이전 목록으로</button></div>`;
