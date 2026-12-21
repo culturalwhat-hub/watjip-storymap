@@ -96,6 +96,9 @@ p{font-size:17px;line-height:1.85}
 .badge{display:inline-flex;align-items:center;gap:3px;min-height:28px;line-height:1.2;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:12px;border:1.5px solid var(--ink);background:#fff;vertical-align:middle}
 .badge.fill{background:var(--c);color:#fff;border-color:var(--c)}
 .badge.warn{background:#FCE7D6;border-color:#C85C14;color:#8A3C0A}
+/* 검토용: 임의로 넣은 글·배지 (검토 끝나면 이 두 줄 삭제) */
+.added{color:#E00000!important}
+.badge.added{border-color:#E00000!important;color:#E00000!important}
 .back{display:inline-flex;align-items:center;height:44px;padding:0 12px 0 6px;margin:-10px 0 4px -6px;border-radius:22px;font-size:14.5px;font-weight:700;color:var(--ink2)}
 .ar{font-style:normal;font-family:system-ui,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-weight:700;margin:0 3px}
 .back:active{background:var(--sand)}
@@ -246,19 +249,22 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
 
 <script src="lib/leaflet.js?v=2612180333"></script>
 <script src="data/jeju-outline.js?v=2612180333"></script>
-<script src="data/people.js?v=2612180333"></script>
+<script src="data/people.js?v=2612210130"></script>
 <script src="data/places-kimbyeongsu.js?v=2612180333"></script>
 <script src="data/places-leeyonggyu.js?v=2612180333"></script>
-<script src="data/places-janghanggwon.js?v=2612210100"></script>
-<script src="data/places-baekjisuk.js?v=2612210100b"></script>
-<script src="data/places-goseongeun.js?v=2612210100"></script>
-<script src="data/places-baekseungheon.js?v=2612210110"></script>
+<script src="data/places-janghanggwon.js?v=2612210130"></script>
+<script src="data/places-baekjisuk.js?v=2612210130b"></script>
+<script src="data/places-goseongeun.js?v=2612210130"></script>
+<script src="data/places-baekseungheon.js?v=2612210130"></script>
 <script>
 /* 건축해설지도 — 화면 코드. 사람·장소·소개·코스 글은 data/ 폴더에서만 고칩니다. */
 (function(){
 const ESSAYS = window.ESSAYS = window.ESSAYS || {}, INFO = window.MAP_INFO, ABOUT = window.ABOUT || {}, PEOPLE = window.PEOPLE, PLACES = window.PLACES || {}, COURSES = window.COURSES || [];
 const $ = s => document.querySelector(s);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc0 = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* ⟦…⟧ = 원고에 없던, 임의로 넣은 글 → 빨간 글씨(검토용). 검토 끝나면 data에서 ⟦⟧만 지우면 원래 색 */
+const esc = s => esc0(s).replace(/⟦(.*?)⟧/g, '<span class="added">$1</span>');
+const plain = s => String(s ?? "").replace(/[⟦⟧]/g, "");
 const isPC = () => matchMedia("(min-width:900px)").matches;
 const imgPath = (pid, f, small) => `img/${pid}/${f}${small ? "_s" : ""}.webp`;
 const listOf = p => p && PLACES[p.places || p.id];
@@ -449,12 +455,12 @@ function essayView(p) {
     ${foot()}</div>`;
 }
 function placeView(p, i) {
-  const list = listOf(p), x = list[i], q = encodeURIComponent(x.address);
+  const list = listOf(p), x = list[i], q = encodeURIComponent(plain(x.address));
   return `<div class="read">
     <button class="back" data-go="person"><i class="ar">‹</i> ${esc(p.name)}의 ${list.length}곳</button>
     ${x.photos && x.photos.length ? `<div class="gwrap"><div class="gallery">${x.photos.map((f, k) => `<button data-photo="${k}" aria-label="사진 크게 보기"><img src="${imgPath(p.id, f)}" alt="${esc(x.name)} 사진 ${k + 1}" ${k ? 'loading="lazy"' : ""} decoding="async"></button>`).join("")}</div>${x.photos.length > 1 ? `<button class="gnav prev" data-g="-1" aria-label="이전 사진" disabled><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15.5 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="gnav next" data-g="1" aria-label="다음 사진"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8.5 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="gcount">1 / ${x.photos.length}</span>` : ""}</div>` : ""}
     <div class="ptitle"><span class="num">${x.no}</span><h2>${esc(x.name)}</h2></div>
-    <div class="chips">${x.award ? `<span class="badge fill">${ic("award-medal")}${esc(x.award)}</span>` : ""}${x.sub ? `<span class="badge">${esc(x.sub)}</span>` : ""}${x.outside ? `<span class="badge warn">${ic("exterior-eye")}외관만 관람</span>` : ""}${/우도/.test(x.address) ? `<span class="badge">${ic("ferry")}배 타고 가는 곳</span>` : ""}</div>
+    <div class="chips">${x.award ? `<span class="badge fill">${ic("award-medal")}${esc(x.award)}</span>` : ""}${x.sub ? `<span class="badge">${esc(x.sub)}</span>` : ""}${x.outside ? `<span class="badge warn${x.outside === "added" ? " added" : ""}">${ic("exterior-eye")}외관만 관람</span>` : ""}${/우도/.test(x.address) ? `<span class="badge">${ic("ferry")}배 타고 가는 곳</span>` : ""}</div>
     ${x.desc ? `<p>${esc(x.desc)}</p>` : ""}
     ${x.tip ? `<div class="look"><b>${ic("magnifier")}눈여겨보기</b><ul>${x.tip.split("/").map(t => `<li>${esc(t.trim())}</li>`).join("")}</ul></div>` : ""}
     <div class="addr">${ic("address-pin")}<span>${esc(x.address)}</span><span class="go"><a class="k" href="https://map.kakao.com/link/search/${q}" target="_blank" rel="noopener" aria-label="카카오맵 길찾기">카카오맵</a><a href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener" aria-label="네이버지도 길찾기">네이버지도</a></span></div>
