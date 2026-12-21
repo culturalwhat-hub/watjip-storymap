@@ -281,7 +281,7 @@ map.createPane("decor").style.cssText = "z-index:450;pointer-events:none";
 const imgOver = (n, lat, lng, wDeg, ratio) => { const hDeg = wDeg * ratio * Math.cos(lat * Math.PI / 180);
   L.imageOverlay(`img/icons/${n}.webp`, [[lat - hDeg / 2, lng - wDeg / 2], [lat + hDeg / 2, lng + wDeg / 2]], { interactive: false, pane: "decor" }).addTo(illus); };
 imgOver("hallasan", 33.37, 126.535, 0.23, 102 / 480);
-[[33.45, 126.79, 0.11], [33.31, 126.29, 0.09], [33.29, 126.73, 0.08]].forEach(([a, b, w]) => imgOver("oreum", a, b, w, 191 / 477));
+[[33.45, 126.79, 0.11], [33.31, 126.29, 0.09], [33.335, 126.71, 0.08]].forEach(([a, b, w]) => imgOver("oreum", a, b, w, 191 / 477));
 
 map.on("zoomend", () => document.body.classList.toggle("z-lo", map.getZoom() < 10.75));
 
