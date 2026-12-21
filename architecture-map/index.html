@@ -188,13 +188,15 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
 .tbtn .ic{height:22px}
 .badge .ic{height:18px;vertical-align:0;margin:0;flex:none}
 .sec-t .ic{height:22px}
-.addr,.src span{display:flex;gap:8px;align-items:flex-start}
-.addr .ic,.src .ic{height:20px;margin-top:2px}
+.addr,.src span{display:flex;gap:8px;align-items:center}
+.addr .ic,.src .ic{height:20px;margin:0}
 .essaylink .ic{grid-row:1/3;height:36px}
 .essaylink{grid-template-columns:auto 1fr auto!important}
 .essaylink small,.essaylink b{grid-column:2!important}
 .essaylink span{grid-column:3!important}
 .pitem-head small .ic{width:auto;object-fit:contain;border:0;border-radius:0;background:none;height:15px;vertical-align:-3px;margin-right:2px}
+.pitem-head small:has(.ic){display:flex;align-items:center;gap:2px}
+.pitem-head small:has(.ic) .ic{vertical-align:0;margin:0}
 .look li{font-size:16px;line-height:1.7;margin-left:18px}
 .addr{font-size:15px;color:var(--ink2);margin:14px 0;align-items:center!important}
 .addr>span:not(.go){flex:1;min-width:0}
