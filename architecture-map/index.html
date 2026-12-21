@@ -463,7 +463,7 @@ function placeView(p, i) {
 function loadEssay(id) {
   if (document.getElementById("essay-" + id)) return;
   const s = document.createElement("script");
-  s.id = "essay-" + id; s.src = "data/essay-" + id + ".js?v=2612180333";
+  s.id = "essay-" + id; s.src = "data/essay-" + id + ".js?v=2612210115";
   s.onload = () => { if (state.view === "essay") render(); };
   document.head.appendChild(s);
 }
