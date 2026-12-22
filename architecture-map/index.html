@@ -250,13 +250,14 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
 
 <script src="lib/leaflet.js?v=2612180333"></script>
 <script src="data/jeju-outline.js?v=2612180333"></script>
-<script src="data/people.js?v=2612211115"></script>
+<script src="data/people.js?v=2612220950"></script>
 <script src="data/places-kimbyeongsu.js?v=2612180333"></script>
 <script src="data/places-leeyonggyu.js?v=2612180333"></script>
 <script src="data/places-janghanggwon.js?v=2612210140"></script>
 <script src="data/places-baekjisuk.js?v=2612210140b"></script>
 <script src="data/places-goseongeun.js?v=2612210140"></script>
 <script src="data/places-baekseungheon.js?v=2612210140"></script>
+<script src="data/places-kangmyeongsuk.js?v=2612221000"></script>
 <script>
 /* 건축해설지도 — 화면 코드. 사람·장소·소개·코스 글은 data/ 폴더에서만 고칩니다. */
 (function(){
@@ -461,7 +462,7 @@ function placeView(p, i) {
     <button class="back" data-go="person"><i class="ar">‹</i> ${esc(p.name)}의 ${list.length}곳</button>
     ${x.photos && x.photos.length ? `<div class="gwrap"><div class="gallery">${x.photos.map((f, k) => `<button data-photo="${k}" aria-label="사진 크게 보기"><img src="${imgPath(p.id, f)}" alt="${esc(x.name)} 사진 ${k + 1}" ${k ? 'loading="lazy"' : ""} decoding="async"></button>`).join("")}</div>${x.photos.length > 1 ? `<button class="gnav prev" data-g="-1" aria-label="이전 사진" disabled><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15.5 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="gnav next" data-g="1" aria-label="다음 사진"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8.5 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="gcount">1 / ${x.photos.length}</span>` : ""}</div>` : ""}
     <div class="ptitle"><span class="num">${x.no}</span><h2>${esc(x.name)}</h2></div>
-    <div class="chips">${x.award ? `<span class="badge fill">${ic("award-medal")}${esc(x.award)}</span>` : ""}${x.sub ? `<span class="badge">${esc(x.sub)}</span>` : ""}${x.outside ? `<span class="badge warn${x.outside === "added" ? " added" : ""}">${ic("exterior-eye")}외관만 관람</span>` : ""}${/우도/.test(x.address) ? `<span class="badge">${ic("ferry")}배 타고 가는 곳</span>` : ""}</div>
+    <div class="chips">${x.award ? `<span class="badge fill">${ic("award-medal")}${esc(x.award)}</span>` : ""}${x.sub ? `<span class="badge">${esc(x.sub)}</span>` : ""}${x.outside ? `<span class="badge warn${x.outside === "added" ? " added" : ""}">${ic("exterior-eye")}외관만 관람</span>` : ""}${/우도|비양도|비양리/.test(x.address) ? `<span class="badge">${ic("ferry")}배 타고 가는 곳</span>` : ""}</div>
     ${x.desc ? `<p>${esc(x.desc)}</p>` : ""}
     ${x.tip ? `<div class="look"><b>${ic("magnifier")}눈여겨보기</b><ul>${x.tip.split("/").map(t => `<li>${esc(t.trim())}</li>`).join("")}</ul></div>` : ""}
     <div class="addr">${ic("address-pin")}<span>${esc(x.address)}</span><span class="go"><a class="k" href="https://map.kakao.com/link/search/${q}" target="_blank" rel="noopener" aria-label="카카오맵 길찾기">카카오맵</a><a href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener" aria-label="네이버지도 길찾기">네이버지도</a></span></div>

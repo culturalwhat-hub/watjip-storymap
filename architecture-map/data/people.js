@@ -113,7 +113,17 @@ window.PEOPLE = [
       "⟦사람이 사는 집은 외관만 관람⟧"
     ],
     places: "baekseungheon" },
-  { id: "kangmyeongsuk", status: "soon", color: "#FF7A3D", avatar: "img/people/kangmyeongsuk.webp", name: "강명숙", org: "", intro: "", theme: "" },
+  { id: "kangmyeongsuk", status: "open", color: "#FF7A3D", avatar: "img/people/kangmyeongsuk.webp",
+    name: "강명숙", org: "건축사사무소 시오 대표",
+    intro: "마을 건축을  기록하는 건축가",
+    theme: "오름 오름 + 마을 마을",
+    summary: "제주다운 풍경  오름과 마을",
+    detail: "제주다운 풍경을 대표하는 것 중 하나는 단연코 오름이 있는 풍경일 것이다. 오름을 배경으로 하는 마을들이 있다. 그러한 마을을 찾아내어 오름과 마을이 이루는 풍경을 담고 싶고 담은 풍경을 보여주고 싶다. 오름과 ⟦잘 어우러진⟧ ⟦마을 중⟧ ⟦세 개의⟧ 마을을 소개하고자 한다. 비양봉과 비양리, 고내봉과 고내리, 종달리와 지미봉이다. 마을에 찾아가서 오름도 오르고 오름에서 보이는 마을풍경과 다시 내려와 마을의 배경이 되는 오름과 제주다운 풍경을 자아내는 제주의 집을 찾아보자. 그러한 집은 오름과 평행하고 올레로 이어져 있다.",
+    tips: [
+      "마을을 대표하는 오름풍경을 찾고 그 오름과 가장 ⟦잘 어우러지는⟧ 나만의 오름+마을+집을 찾아보자.",
+      "⟦사람이 사는 집은 외관만 관람⟧"
+    ],
+    places: "kangmyeongsuk" },
   { id: "munjuhyeon", status: "soon", color: "#3D7EF5", avatar: "img/people/munjuhyeon.webp", name: "문주현", org: "문화기획자", intro: "", theme: "" }
 ];
 
