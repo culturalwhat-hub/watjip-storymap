@@ -206,7 +206,7 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
 .addr{font-size:15px;color:var(--ink2);margin:14px 0;align-items:center!important}
 .addr>span:not(.go){flex:1;min-width:0}
 .go{display:flex!important;flex:none;gap:6px}
-.go a{height:36px;padding:0 11px;border-radius:18px;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;text-decoration:none;font-weight:700;font-size:13px;background:#fff;color:var(--ink)}
+.go a{position:relative;height:30px;padding:0 9px;border-radius:15px;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;text-decoration:none;font-weight:700;font-size:12px;background:#fff;color:var(--ink)}
 .go a.k{background:#FEE500}
 .src{font-size:13px;color:var(--ink2);margin-top:14px;line-height:1.6}
 .src .sep{display:inline-block;width:12px}
@@ -244,10 +244,13 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
 .cstop-h b{display:block;font-size:17.5px;line-height:1.35}
 .cstop-h small{display:block;font-size:13px;color:var(--ink2);margin-top:2px}
 .cstop .d{padding:6px 0 0;font-size:15px;line-height:1.6}
-.cstop-f{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.cstop-f a,.cstop-f button{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 11px;border-radius:22px;border:2px solid var(--ink);background:#fff;font-weight:700;font-size:13.5px;text-decoration:none;white-space:nowrap}
+.cstop-f{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}
+/* 보이는 버튼은 작게, 손가락이 닿는 넓이는 위아래로 넓게 */
+.go a::after,.cstop-f a::after,.cstop-f button::after,.know::after{content:"";position:absolute;inset:-7px -3px}
+.cstop-f a,.cstop-f button{flex:none;display:inline-flex;align-items:center;justify-content:center;position:relative;height:30px;min-height:0;padding:0 9px;border-radius:15px;border:1.5px solid var(--ink);background:#fff;font-weight:700;font-size:12px;text-decoration:none;white-space:nowrap}
 .cstop-f a.k{background:#FEE500}
-.cstop-f .sq{padding:0}
+.cstop-f .sq{width:34px;height:34px;border-radius:50%;padding:0}
+.cstop-f .sq+.sq{margin-left:4px}
 .cstop-f .sq:disabled{opacity:.3}
 .cstop-f .sp{flex:1;min-width:0}
 .jump{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
@@ -269,8 +272,8 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
 .story .t{flex:1;min-width:0}
 .story b{display:block;font-size:16px;line-height:1.35}
 .story small{display:block;font-size:14.5px;line-height:1.55;color:var(--ink2);margin-top:2px}
-.know{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin-top:6px;padding:4px 12px;border:1.5px solid #2A5478;border-radius:22px;background:#fff;color:#2A5478;font-size:14.5px;font-weight:700;line-height:1.3;text-decoration:none}
-.know small,.story .know small{display:inline;margin:0;font-size:12.5px;font-weight:400;color:var(--ink2)}
+.know{display:inline-flex;align-items:center;gap:5px;position:relative;min-height:28px;margin-top:8px;padding:2px 10px;border:1.2px solid #2A5478;border-radius:14px;background:#fff;color:#2A5478;font-size:12.5px;font-weight:700;line-height:1.3;text-decoration:none}
+.know small,.story .know small{display:inline;margin:0;font-size:11.5px;font-weight:400;color:var(--ink2)}
 .know svg{flex:none}
 .plus.on{background:var(--ink)}
 .plus{flex:none;width:48px;height:48px;border-radius:50%;border:2px solid var(--ink);background:var(--orange);color:#fff;display:grid;place-items:center}
@@ -339,7 +342,7 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
 <script src="data/places-goseongeun.js?v=2612210140"></script>
 <script src="data/places-baekseungheon.js?v=2612210140"></script>
 <script src="data/places-kangmyeongsuk.js?v=2612221000"></script>
-<script src="data/stories.js?v=2612234"></script>
+<script src="data/stories.js?v=2612235"></script>
 <script src="data/story-links.js?v=2612234"></script>
 <script src="data/villages.js?v=2612234"></script>
 <script>
@@ -387,7 +390,7 @@ const state = { view: "home", person: null, place: null, course: null, back: nul
 /* ── 내 코스: 로그인 없이 이 기기에만 저장 ──
    항목 = 짧은 표시. 건축가 장소는 사람 표시+번호(kb13), 이야기장소는 s번호(s5). 공유 링크에도 같은 표시를 씀 */
 const STORIES = window.STORIES || [], CODE = window.PERSON_CODE || {}, VILLAGE = window.PLACE_VILLAGE || {};
-const LINKS = window.STORY_LINKS || {};
+const LINKS = window.STORY_LINKS || {}, STORY_COLOR = (PEOPLE.find(p => p.villages) || {}).color || "#3D7EF5"; /* 이야기장소는 문주현 색 */
 const KEY = "watjip-arch-mine", END_KEY = "watjip-arch-end", HOME_ORIGIN = new URL(window.SHARE_URL).origin;
 const tokenOf = (pid, no) => CODE[pid] + no;
 function stopOf(tok) {
@@ -511,7 +514,7 @@ function drawMine(toks, line = true) {
   const st = toks.map(stopOf), ll = st.map(s => [s.x.lat, s.x.lng]);
   if (line && ll.length > 1) L.polyline(ll, { color: "#FF5F05", weight: 4, opacity: .85, lineCap: "round", interactive: false }).addTo(mineLayer);
   st.forEach((s, k) => L.marker(ll[k], { zIndexOffset: 500 + k, title: `${k + 1}. ${plain(s.x.name)}`,
-      icon: L.divIcon({ className: "", html: `<div class="pin cpin" style="--pc:${s.p ? s.p.color : "#2A5478"}"><span>${k + 1}</span></div>`, iconSize: [36, 36], iconAnchor: [18, 18] }) })
+      icon: L.divIcon({ className: "", html: `<div class="pin cpin" style="--pc:${s.p ? s.p.color : STORY_COLOR}"><span>${k + 1}</span></div>`, iconSize: [36, 36], iconAnchor: [18, 18] }) })
     .bindTooltip(plain(s.x.name), { permanent: line, direction: "right", offset: [16, 0], className: "plabel" })
     .on("click", () => { if (s.p) return go("place", s.p.id, s.i, false, null, state.view);
       if (!isPC()) setSheet("full"); const el = $("#view").querySelector(`[data-stop="${s.tok}"]`); if (el) setTimeout(() => el.scrollIntoView({ block: "center" }), isPC() ? 0 : 320); }).addTo(mineLayer));
@@ -608,7 +611,7 @@ const D = { plus: "M12 5v14M5 12h14", check: "M5 12.5l4.5 4.5L19 7.5", up: "M5 1
 const keepIn = (on, big) => on ? svg(D.check) + (big ? "내 코스에 담았어요" : "담음") : svg(D.plus) + (big ? "내 코스에 담기" : "담기");
 const keepBtn = (tok, big) => { const on = mine.includes(tok); return `<button class="keep${big ? " big" : ""}${on ? " on" : ""}" data-keep="${tok}" aria-pressed="${on}">${keepIn(on, big)}</button>`; };
 /* 이야기장소 → 공공기관의 상세 소개 (data/story-links.js). 없으면 버튼도 없음 */
-const know = id => { const l = LINKS[id]; return l ? `<a class="know" href="${esc0(l.url)}" target="_blank" rel="noopener">${esc(l.label || "더 알아보기")} <small>${esc(l.org)}</small>${svg("M7 17L17 7M9 7h8v8", 14)}</a>` : ""; };
+const know = id => { const l = LINKS[id]; return l ? `<a class="know" href="${esc0(l.url)}" target="_blank" rel="noopener">${esc(l.label || "더 알아보기")} <small>${esc(l.org)}</small>${svg("M7 17L17 7M9 7h8v8", 11)}</a>` : ""; };
 const storyCard = s => { const on = mine.includes(s.id); return `<div class="story"><span class="t"><b>${esc(s.name)}</b><small>${esc(s.desc)}</small>${know(s.id)}</span>${on ? `<button class="plus on" data-out="${s.id}" aria-label="${esc0(s.name)} 코스에서 빼기">${svg(D.check, 22)}</button>` : `<button class="plus" data-add="${s.id}" aria-label="${esc0(s.name)} 코스에 추가">${svg(D.plus, 22)}</button>`}</div>`; };
 const mapLinks = q => { q = encodeURIComponent(plain(q)); return `<a class="k" href="https://map.kakao.com/link/search/${q}" target="_blank" rel="noopener" aria-label="카카오맵 길찾기">카카오맵</a><a href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener" aria-label="네이버지도 길찾기">네이버지도</a>`; };
 const placeCard = (p, i, x, href) => `
@@ -662,7 +665,7 @@ function villageList(p) {
 }
 function villageView(v) {
   const g = villageStops(v), all = [...g.places, ...g.stories], done = all.every(s => mine.includes(s.tok));
-  const item = (s, k) => { const head = `<span class="num" style="background:${s.p ? s.p.color : "#2A5478"}">${k + 1}</span><span class="t"><b>${esc(s.x.name)}</b><small>${s.p ? esc(s.p.name) + (s.p.theme ? " · " + esc(s.p.theme) : "") : "이야기장소"}</small></span>`;
+  const item = (s, k) => { const head = `<span class="num" style="background:${s.p ? s.p.color : STORY_COLOR}">${k + 1}</span><span class="t"><b>${esc(s.x.name)}</b><small>${s.p ? esc(s.p.name) + (s.p.theme ? " · " + esc(s.p.theme) : "") : "이야기장소"}</small></span>`;
     return `<li class="cstop" data-stop="${s.tok}"><div class="cstop-t">${s.p ? `<button class="cstop-h" data-open="${s.tok}">${head}<i class="ar">›</i></button>` : `<div class="cstop-h">${head}</div>`}</div>
       ${s.p ? "" : `<p class="d">${esc(s.x.desc)}</p>${know(s.tok)}`}<div class="cstop-f">${mapLinks(s.p ? s.x.address : s.x.q || s.x.address)}${keepBtn(s.tok)}</div></li>`; };
   return `<div class="read"><button class="back" data-vback="${v.id}"><i class="ar">‹</i> 마을 목록</button>
@@ -671,12 +674,11 @@ function villageView(v) {
     <p>${esc(v.desc)}</p><p class="note" style="margin-top:6px">출처 · ${esc(v.src)}</p>
     <div class="cbtns"><button class="btn pri" ${done ? 'data-go="mine"' : `data-addv="${v.id}"`}>${done ? "내 코스 보기" : "이 마을을 내 코스에 담기"}</button></div>
     <p class="sec-t">건축가의 장소 ${g.places.length}곳</p><ol class="cstops">${g.places.map(item).join("")}</ol>
-    ${g.stories.length ? `<p class="sec-t">이야기장소 ${g.stories.length}곳</p><ol class="cstops">${g.stories.map((s, k) => item(s, g.places.length + k)).join("")}</ol>` : ""}
-    <p class="note">지도의 핀은 대략 위치예요. 가는 길은 카카오맵이나 네이버지도에서 확인하세요.</p></div>`;
+    ${g.stories.length ? `<p class="sec-t">이야기장소 ${g.stories.length}곳</p><ol class="cstops">${g.stories.map((s, k) => item(s, g.places.length + k)).join("")}</ol>` : ""}</div>`;
 }
 /* 내 코스(고치기 가능) · 받은 코스(보기만) */
 function stopItem(s, k, n, edit) {
-  const c = s.p ? s.p.color : "#2A5478";
+  const c = s.p ? s.p.color : STORY_COLOR;
   const head = `<span class="num" style="background:${c}">${k + 1}</span><span class="t"><b>${esc(s.x.name)}</b><small>${n > 1 && k === 0 ? "<em>출발</em> · " : n > 1 && k === n - 1 ? "<em>도착</em> · " : ""}${esc(s.village)} · ${s.p ? esc(s.p.name) : "이야기장소"}</small></span>`;
   return `<li class="cstop" data-stop="${s.tok}">
     <div class="cstop-t">${s.p ? `<button class="cstop-h" data-open="${s.tok}">${head}<i class="ar">›</i></button>` : `<div class="cstop-h">${head}</div>`}${edit ? `<button class="out" data-out="${s.tok}" aria-label="${esc0(plain(s.x.name))} 빼기">빼기</button>` : ""}</div>
@@ -706,7 +708,6 @@ function mineView() {
     <div class="linkbox" id="linkbox"><p>아래 주소를 길게 눌러 복사하세요.</p><input id="linkIn" readonly aria-label="내 코스 주소"></div>
     <p class="sec-t">걷는 순서</p>
     <ol class="cstops">${st.map((s, k) => stopItem(s, k, st.length, true)).join("")}</ol>
-    <p class="note">지도의 핀은 대략 위치예요. 가는 길은 카카오맵이나 네이버지도에서 확인하세요.</p>
     ${vil.length ? `<p class="sec-t">이 마을에서 함께 볼 이야기장소</p>
     ${vil.map(([v, l]) => `<section class="vil"><h3>${esc(v)}</h3>${l.map(storyCard).join("")}</section>`).join("")}` : ""}
     <div class="cbtns" style="margin-top:28px"><button class="btn quiet" data-clear="1">모두 비우기</button></div></div>`;
@@ -717,8 +718,7 @@ function shareView() {
     <h2 style="font-size:26px;margin:10px 0 8px">받은 코스</h2>
     ${st.length ? `<p class="lead">${st.length}곳을 엮은 길이에요.</p>
     <div class="cbtns"><button class="btn pri" ${all ? 'data-go="mine"' : 'data-take="1"'}>${all ? "내 코스 보기" : "내 코스에 더하기"}</button></div>
-    <p class="sec-t">걷는 순서</p><ol class="cstops">${st.map((s, k) => stopItem(s, k, st.length, false)).join("")}</ol>
-    <p class="note">지도의 핀은 대략 위치예요. 가는 길은 카카오맵이나 네이버지도에서 확인하세요.</p>` : `<p class="lead">링크에서 장소를 찾지 못했어요. 보낸 사람에게 링크를 다시 받아 보세요.</p>`}</div>`;
+    <p class="sec-t">걷는 순서</p><ol class="cstops">${st.map((s, k) => stopItem(s, k, st.length, false)).join("")}</ol>` : `<p class="lead">링크에서 장소를 찾지 못했어요. 보낸 사람에게 링크를 다시 받아 보세요.</p>`}</div>`;
 }
 /* 복사가 막힌 브라우저에서는 주소를 화면에 보여 줌 */
 async function shareMine() {
