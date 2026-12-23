@@ -124,7 +124,10 @@ window.PEOPLE = [
       "⟦사람이 사는 집은 외관만 관람⟧"
     ],
     places: "kangmyeongsuk" },
-  { id: "munjuhyeon", status: "soon", color: "#3D7EF5", avatar: "img/people/munjuhyeon.webp", name: "문주현", org: "문화기획자", intro: "", theme: "" }
+  { id: "munjuhyeon", status: "open", color: "#3D7EF5", avatar: "img/people/munjuhyeon.webp", name: "문주현", org: "문화기획자", intro: "",
+    theme: "마을로 읽는 건축해설지도",
+    summary: "건축가들이 고른 장소를 마을로 묶어, 마을 이야기와 함께 읽는 목록",
+    villages: true /* 마을 글은 data/villages.js */ }
 ];
 
 /* 탐험 코스 (나중에 추가) — 여러 건축가의 장소를 엮은 루트

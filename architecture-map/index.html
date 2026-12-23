@@ -250,6 +250,18 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
 .cstop-f .sq{padding:0}
 .cstop-f .sq:disabled{opacity:.3}
 .cstop-f .sp{flex:1;min-width:0}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.jump button{height:44px;padding:0 15px;border-radius:22px;border:2px solid var(--ink);background:#fff;font-weight:700;font-size:14.5px}
+.region{scroll-margin-top:12px}
+.region h3{font-size:20px;margin:30px 0 2px}
+.region>p{font-size:14px;color:var(--ink2);margin-bottom:10px}
+.vlist{list-style:none;display:grid;gap:8px}
+.vlist button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;min-height:60px;padding:9px 14px;border:2px solid var(--ink);border-radius:16px;background:#fff}
+.vlist span{flex:1;min-width:0}
+.vlist b{display:block;font-size:17px;line-height:1.35}
+.vlist small{display:block;font-size:13.5px;color:var(--ink2);margin-top:2px}
+.cstop-f .keep{margin-left:auto}
+.cstop-f .keep.on{background:var(--ink);color:#fff}
 .vil{margin-top:16px}
 .vil h3{font-size:17px;margin-bottom:8px}
 .story{display:flex;gap:12px;align-items:center;padding:10px 10px 10px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff}
@@ -315,7 +327,7 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
 
 <script src="lib/leaflet.js?v=2612180333"></script>
 <script src="data/jeju-outline.js?v=2612180333"></script>
-<script src="data/people.js?v=2612220950"></script>
+<script src="data/people.js?v=2612233"></script>
 <script src="data/places-kimbyeongsu.js?v=2612180333"></script>
 <script src="data/places-leeyonggyu.js?v=2612180333"></script>
 <script src="data/places-janghanggwon.js?v=2612210140"></script>
@@ -324,6 +336,7 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
 <script src="data/places-baekseungheon.js?v=2612210140"></script>
 <script src="data/places-kangmyeongsuk.js?v=2612221000"></script>
 <script src="data/stories.js?v=2612232"></script>
+<script src="data/villages.js?v=2612233"></script>
 <script>
 /* 건축해설지도 — 화면 코드. 사람·장소·소개·코스 글은 data/ 폴더에서만 고칩니다. */
 (function(){
@@ -348,7 +361,7 @@ $("#tSub").textContent = INFO.subtitle;
 
 /* ── 지도 ── */
 const JEJU = L.latLngBounds([33.18, 126.14], [33.58, 126.98]);
-const map = L.map("map", { zoomControl: false, minZoom: 8, maxZoom: 13, maxBounds: JEJU.pad(5), maxBoundsViscosity: .5, zoomSnap: .25 });
+const map = L.map("map", { zoomControl: false, minZoom: 8, maxZoom: 14, maxBounds: JEJU.pad(5), maxBoundsViscosity: .5, zoomSnap: .25 });
 L.control.zoom({ position: "topright", zoomInTitle: "크게", zoomOutTitle: "작게" }).addTo(map);
 map.attributionControl.setPrefix(false);
 const illus = L.layerGroup().addTo(map);
@@ -364,7 +377,7 @@ imgOver("hallasan", 33.379, 126.556, 0.23, 102 / 480);
 map.on("zoomend", () => document.body.classList.toggle("z-lo", map.getZoom() < 10.75));
 
 /* ── 상태 ── */
-const state = { view: "home", person: null, place: null, course: null, back: null, shared: [] };
+const state = { view: "home", person: null, place: null, course: null, back: null, shared: [], village: null };
 
 /* ── 내 코스: 로그인 없이 이 기기에만 저장 ──
    항목 = 짧은 표시. 건축가 장소는 사람 표시+번호(kb13), 이야기장소는 s번호(s5). 공유 링크에도 같은 표시를 씀 */
@@ -379,6 +392,14 @@ function stopOf(tok) {
   const i = list ? list.findIndex(x => x.no === +m[2]) : -1;
   return i < 0 ? null : { tok, p, i, x: list[i], village: (VILLAGE[pid] || {})[list[i].no] || "" };
 }
+/* 마을별 보기(문주현 편): 마을 설명은 data/villages.js, 장소는 PLACE_VILLAGE·STORIES 에서 마을 이름으로 모음 */
+const VILLAGES = (window.VILLAGES || []).flatMap(r => r.list.map(v => ({ ...v, region: r.region })));
+const villageOf = id => VILLAGES.find(v => v.id === id);
+const VILLAGE_PERSON = (PEOPLE.find(p => p.villages) || {}).id;
+const villageStops = v => {
+  const a = PEOPLE.flatMap(p => (listOf(p) || []).filter(x => (VILLAGE[p.id] || {})[x.no] === v.name).map(x => stopOf(tokenOf(p.id, x.no))));
+  return { places: a, stories: STORIES.filter(s => s.village === v.name).map(s => stopOf(s.id)) };
+};
 const cleanTokens = a => [...new Set((Array.isArray(a) ? a : []).map(String))].filter(t => stopOf(t));
 function readMine() { try { return cleanTokens(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) { return []; } }
 let mine = readMine();
@@ -430,6 +451,12 @@ function arrange(toks, start) {
   }
   return path.flatMap(g => g.l.map(s => s.tok));
 }
+/* 마을째 담기: 이미 담은 곳은 두고, 같은 마을이 있으면 그 뒤에 이어 붙임 */
+function addVillage(v) {
+  const g = villageStops(v), add = [...g.places, ...g.stories].map(s => s.tok).filter(t => !mine.includes(t));
+  const at = mine.map(t => stopOf(t).village).lastIndexOf(v.name);
+  mine.splice(at < 0 ? mine.length : at + 1, 0, ...add); saveMine(); toast(`${add.length}곳을 담았어요`, true);
+}
 let picking = false;
 let toastT = 0;
 /* act = { label, run } 이면 그 버튼을, true 이면 '내 코스 보기'를 붙임 */
@@ -458,15 +485,15 @@ COURSES.forEach(c => { courseLines[c.id] = L.polyline(courseStops(c).map(s => [s
 /* 내 코스·받은 코스를 볼 때만 나타나는 번호 핀과 선 */
 const mineLayer = L.layerGroup().addTo(map);
 let mineBounds = null;
-function drawMine(toks) {
+function drawMine(toks, line = true) {
   mineLayer.clearLayers(); mineBounds = null;
   document.body.classList.toggle("minemap", !!toks);
   if (!toks || !toks.length) return;
   const st = toks.map(stopOf), ll = st.map(s => [s.x.lat, s.x.lng]);
-  if (ll.length > 1) L.polyline(ll, { color: "#FF5F05", weight: 4, opacity: .85, lineCap: "round", interactive: false }).addTo(mineLayer);
+  if (line && ll.length > 1) L.polyline(ll, { color: "#FF5F05", weight: 4, opacity: .85, lineCap: "round", interactive: false }).addTo(mineLayer);
   st.forEach((s, k) => L.marker(ll[k], { zIndexOffset: 500 + k, title: `${k + 1}. ${plain(s.x.name)}`,
       icon: L.divIcon({ className: "", html: `<div class="pin cpin" style="--pc:${s.p ? s.p.color : "#2A5478"}"><span>${k + 1}</span></div>`, iconSize: [36, 36], iconAnchor: [18, 18] }) })
-    .bindTooltip(plain(s.x.name), { permanent: true, direction: "right", offset: [16, 0], className: "plabel" })
+    .bindTooltip(plain(s.x.name), { permanent: line, direction: "right", offset: [16, 0], className: "plabel" })
     .on("click", () => { if (s.p) return go("place", s.p.id, s.i, false, null, state.view);
       if (!isPC()) setSheet("full"); const el = $("#view").querySelector(`[data-stop="${s.tok}"]`); if (el) setTimeout(() => el.scrollIntoView({ block: "center" }), isPC() ? 0 : 320); }).addTo(mineLayer));
   mineBounds = L.latLngBounds(ll);
@@ -515,7 +542,7 @@ function focusMap(animate = true) {
     const b = courseLines[state.course] && courseLines[state.course].getBounds();
     if (b && b.isValid()) return flyFit(b.getCenter(), fitZoom(b, 12), animate);
   }
-  if ((state.view === "mine" || state.view === "share") && mineBounds) return flyFit(mineBounds.getCenter(), fitZoom(mineBounds, 12), animate);
+  if ((state.view === "mine" || state.view === "share" || state.view === "village") && mineBounds) return flyFit(mineBounds.getCenter(), fitZoom(mineBounds, state.view === "village" ? 14 : 12), animate);
   if (state.person && pins[state.person]) {
     if (state.place != null) return flyFit(pins[state.person][state.place].getLatLng(), Math.max(map.getZoom(), 11), animate);
     const b = L.latLngBounds(pins[state.person].map(m => m.getLatLng()));
@@ -575,7 +602,7 @@ function personView(p) {
   return `<div class="read">
     <button class="back" data-go="home"><i class="ar">‹</i> 처음으로</button>
     <div class="who">${ava(p)}<div><h2>${esc(p.name)}</h2>${p.org ? `<small>${esc(p.org)}</small>` : ""}${p.intro ? `<p class="intro">${esc(p.intro)}</p>` : ""}</div></div>
-    ${p.status === "soon" || !list ? `<div class="soonbox">${esc(p.name)}의 글은 곧 공개됩니다.</div>` : `
+    ${p.villages ? villageList(p) : p.status === "soon" || !list ? `<div class="soonbox">${esc(p.name)}의 글은 곧 공개됩니다.</div>` : `
     <section class="theme">
       <h3>${esc(p.theme)}</h3>
       <p class="lead">${esc(p.summary)}</p>
@@ -604,6 +631,26 @@ function courseView(c) {
     <p class="sec-t">${st.length}곳 · 순서대로</p>
     <ol class="plist">${st.map(s => placeCard(s.p, s.i, s.x, `data-pp="${s.p.id}" data-i="${s.i}"`)).join("")}</ol>
     ${foot()}</div>`;
+}
+function villageList(p) {
+  return `<section class="theme"><h3>${esc(p.theme)}</h3><p class="lead">${esc(p.summary)}</p></section>
+    <nav class="jump" aria-label="지역 고르기">${window.VILLAGES.map((r, k) => `<button data-jump="${k}">${esc(r.region)}</button>`).join("")}</nav>
+    ${window.VILLAGES.map((r, k) => `<section class="region" data-region="${k}"><h3>${esc(r.region)}</h3><p>${esc(r.note)}</p>
+      <ol class="vlist">${r.list.map(v => { const g = villageStops(v); return `<li><button data-village="${v.id}"><span><b>${esc(v.name)}</b><small>건축가의 장소 ${g.places.length}곳${g.stories.length ? ` · 이야기장소 ${g.stories.length}곳` : ""}</small></span><i class="ar">›</i></button></li>`; }).join("")}</ol></section>`).join("")}`;
+}
+function villageView(v) {
+  const g = villageStops(v), all = [...g.places, ...g.stories], done = all.every(s => mine.includes(s.tok));
+  const item = (s, k) => { const head = `<span class="num" style="background:${s.p ? s.p.color : "#2A5478"}">${k + 1}</span><span class="t"><b>${esc(s.x.name)}</b><small>${s.p ? esc(s.p.name) + (s.p.theme ? " · " + esc(s.p.theme) : "") : "이야기장소"}</small></span>`;
+    return `<li class="cstop" data-stop="${s.tok}"><div class="cstop-t">${s.p ? `<button class="cstop-h" data-open="${s.tok}">${head}<i class="ar">›</i></button>` : `<div class="cstop-h">${head}</div>`}</div>
+      ${s.p ? "" : `<p class="d">${esc(s.x.desc)}</p>`}<div class="cstop-f">${mapLinks(s.p ? s.x.address : s.x.q || s.x.address)}${keepBtn(s.tok)}</div></li>`; };
+  return `<div class="read"><button class="back" data-vback="${v.id}"><i class="ar">‹</i> 마을 목록</button>
+    <p class="kicker">${esc(v.region)}${v.town !== v.region && v.town !== v.region + "시" ? " · " + esc(v.town) : ""}</p>
+    <h2 style="font-size:26px;margin:4px 0 8px">${esc(v.name)}</h2>
+    <p>${esc(v.desc)}</p><p class="note" style="margin-top:6px">출처 · ${esc(v.src)}</p>
+    <div class="cbtns"><button class="btn pri" ${done ? 'data-go="mine"' : `data-addv="${v.id}"`}>${done ? "내 코스 보기" : "이 마을을 내 코스에 담기"}</button></div>
+    <p class="sec-t">건축가의 장소 ${g.places.length}곳</p><ol class="cstops">${g.places.map(item).join("")}</ol>
+    ${g.stories.length ? `<p class="sec-t">이야기장소 ${g.stories.length}곳</p><ol class="cstops">${g.stories.map((s, k) => item(s, g.places.length + k)).join("")}</ol>` : ""}
+    <p class="note">지도의 핀은 대략 위치예요. 가는 길은 카카오맵이나 네이버지도에서 확인하세요.</p></div>`;
 }
 /* 내 코스(고치기 가능) · 받은 코스(보기만) */
 function stopItem(s, k, n, edit) {
@@ -657,7 +704,7 @@ async function shareMine() {
 }
 function bindCourse(v) {
   v.querySelectorAll("[data-keep]").forEach(b => b.onclick = () => { toggleMine(b.dataset.keep);
-    const on = mine.includes(b.dataset.keep), big = b.classList.contains("big"); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.innerHTML = keepIn(on, big); });
+    const on = mine.includes(b.dataset.keep), big = b.classList.contains("big"); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.innerHTML = keepIn(on, big); if (state.view === "village") render(true); });
   v.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { const s = stopOf(b.dataset.open); go("place", s.p.id, s.i, false, null, state.view); });
   v.querySelectorAll("[data-move]").forEach(b => b.onclick = () => {
     const a = mine.indexOf(b.dataset.tok), z = a + +b.dataset.move; if (a < 0 || z < 0 || z >= mine.length) return;
@@ -695,7 +742,7 @@ function essayView(p) {
 function placeView(p, i) {
   const list = listOf(p), x = list[i];
   return `<div class="read">
-    ${state.back ? `<button class="back" data-go="${state.back}"><i class="ar">‹</i> ${state.back === "share" ? "받은 코스" : "내 코스"}</button>` : `<button class="back" data-go="person"><i class="ar">‹</i> ${esc(p.name)}의 ${list.length}곳</button>`}
+    ${state.back ? `<button class="back" data-go="${state.back}"><i class="ar">‹</i> ${state.back === "share" ? "받은 코스" : state.back === "village" ? esc(villageOf(state.village).name) : "내 코스"}</button>` : `<button class="back" data-go="person"><i class="ar">‹</i> ${esc(p.name)}의 ${list.length}곳</button>`}
     ${x.photos && x.photos.length ? `<div class="gwrap"><div class="gallery">${x.photos.map((f, k) => `<button data-photo="${k}" aria-label="사진 크게 보기"><img src="${imgPath(p.id, f)}" alt="${esc(x.name)} 사진 ${k + 1}" ${k ? 'loading="lazy"' : ""} decoding="async"></button>`).join("")}</div>${x.photos.length > 1 ? `<button class="gnav prev" data-g="-1" aria-label="이전 사진" disabled><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15.5 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="gnav next" data-g="1" aria-label="다음 사진"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8.5 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="gcount">1 / ${x.photos.length}</span>` : ""}</div>` : ""}
     <div class="ptitle"><span class="num">${x.no}</span><h2>${esc(x.name)}</h2></div>
     <div class="chips">${x.award ? `<span class="badge fill">${ic("award-medal")}${esc(x.award)}</span>` : ""}${x.sub ? `<span class="badge">${esc(x.sub)}</span>` : ""}${x.outside ? `<span class="badge warn${x.outside === "added" ? " added" : ""}">${ic("exterior-eye")}외관만 관람</span>` : ""}${/우도|비양도|비양리/.test(x.address) ? `<span class="badge">${ic("ferry")}배 타고 가는 곳</span>` : ""}</div>
@@ -722,11 +769,16 @@ function render(keepScroll) {
   renderPeople();
   const v = $("#view"), top0 = v.scrollTop;
   if (state.view !== "mine") picking = false;
-  v.innerHTML = state.view === "mine" ? mineView() : state.view === "share" ? shareView() : state.view === "about" ? aboutView() : state.view === "person" ? personView(p) : state.view === "place" ? placeView(p, state.place) : state.view === "course" ? courseView(c) : state.view === "essay" ? essayView(p) : state.view === "courses" ? coursesView() : homeView();
+  v.innerHTML = state.view === "village" ? villageView(villageOf(state.village)) : state.view === "mine" ? mineView() : state.view === "share" ? shareView() : state.view === "about" ? aboutView() : state.view === "person" ? personView(p) : state.view === "place" ? placeView(p, state.place) : state.view === "course" ? courseView(c) : state.view === "essay" ? essayView(p) : state.view === "courses" ? coursesView() : homeView();
   v.scrollTop = keepScroll === true ? top0 : 0;
   bindCourse(v);
   $("#mineBtn").setAttribute("aria-pressed", state.view === "mine");
-  drawMine(state.view === "mine" ? mine : state.view === "share" ? state.shared : null);
+  if (state.view === "village") { const g = villageStops(villageOf(state.village)); drawMine([...g.places, ...g.stories].map(s => s.tok), false); }
+  else drawMine(state.view === "mine" ? mine : state.view === "share" ? state.shared : null);
+  v.querySelectorAll("[data-village]").forEach(b => b.onclick = () => go("village", null, null, false, b.dataset.village));
+  v.querySelectorAll("[data-jump]").forEach(b => b.onclick = () => v.querySelector(`[data-region="${b.dataset.jump}"]`).scrollIntoView({ behavior: "smooth" }));
+  v.querySelectorAll("[data-addv]").forEach(b => b.onclick = () => { addVillage(villageOf(b.dataset.addv)); render(true); });
+  v.querySelectorAll("[data-vback]").forEach(b => b.onclick = () => { go("person", VILLAGE_PERSON); const el = $("#view").querySelector(`[data-village="${b.dataset.vback}"]`); if (el) setTimeout(() => el.scrollIntoView({ block: "center" }), isPC() ? 0 : 320); });
   v.querySelectorAll("[data-p]").forEach(b => b.onclick = () => go("person", b.dataset.p));
   v.querySelectorAll("[data-course]").forEach(b => b.onclick = () => go("course", null, null, false, b.dataset.course));
   v.querySelectorAll("[data-i]").forEach(b => b.onclick = () => go("place", b.dataset.pp || p.id, +b.dataset.i));
@@ -757,14 +809,15 @@ function render(keepScroll) {
   document.body.classList.toggle("mini", state.view === "home" || state.view === "about" || state.view === "courses");
   Object.values(courseLines).forEach(l => map.removeLayer(l));
   if (c) courseLines[c.id].addTo(map);
+  const solo = !!pins[state.person];
   Object.entries(pins).forEach(([pid, arr]) => arr.forEach((m, i) => {
     const el = m.getElement(); if (!el) return;
     const on = pid === state.person && i === state.place;
     el.querySelector(".pin").classList.toggle("on", on);
-    el.querySelector(".pin").classList.toggle("dim", (!!state.person && pid !== state.person) || (!!c && !c.stops.some(s => s.person === pid && s.no === listOf(personOf(pid))[i].no)));
+    el.querySelector(".pin").classList.toggle("dim", (solo && pid !== state.person) || (!!c && !c.stops.some(s => s.person === pid && s.no === listOf(personOf(pid))[i].no)));
     m.setZIndexOffset(on ? 1000 : 0);
     const t = m.getTooltip(), te = t && t.getElement();
-    if (te) { te.classList.toggle("off", state.view === "mine" || state.view === "share"); te.classList.toggle("on", on); te.classList.toggle("dim", !!state.person && pid !== state.person); }
+    if (te) { te.classList.toggle("off", state.view === "mine" || state.view === "share" || state.view === "village"); te.classList.toggle("on", on); te.classList.toggle("dim", solo && pid !== state.person); }
   }));
 }
 /* 사진 크게 보기: 좌우 버튼·키보드 화살표로 넘김 */
@@ -782,14 +835,15 @@ document.addEventListener("keydown", e => { if (!$("#lb").classList.contains("on
   if (e.key === "ArrowLeft") { lb.k--; showLb(); } else if (e.key === "ArrowRight") { lb.k++; showLb(); } else if (e.key === "Escape") $("#lb").classList.remove("on"); });
 $("#lbClose").onclick = $("#lb").onclick = e => { if (e.target.id !== "lbImg") $("#lb").classList.remove("on"); };
 
-/* ── 이동: #about, #사람, #사람/번호, #course/아이디 로 바로 열 수 있음 ── */
+/* ── 이동: #about, #village/마을, #사람, #사람/번호, #course/아이디 로 바로 열 수 있음 ── */
 function go(view, pid = null, i = null, fromHash = false, cid = null, back = null) {
   if ((view === "person" || view === "place" || view === "essay") && !personOf(pid)) view = "home";
   if (view === "essay" && !personOf(pid).essay) view = "person";
+  if (view === "village") { cid = cid || state.village; if (villageOf(cid)) { state.village = cid; pid = VILLAGE_PERSON; } else view = "home"; }
   if (view === "course" && !COURSES.some(x => x.id === cid)) view = "home";
-  Object.assign(state, { view, person: view === "person" || view === "place" || view === "essay" ? pid : null, place: view === "place" ? i : null, course: view === "course" ? cid : null, back });
+  Object.assign(state, { view, person: view === "person" || view === "place" || view === "village" || view === "essay" ? pid : null, place: view === "place" ? i : null, course: view === "course" ? cid : null, back });
   if (!fromHash) {
-    const h = view === "mine" ? "#mine" : view === "share" ? "#share/" + state.shared.join(".") : view === "about" ? "#about" : view === "courses" ? "#courses" : view === "person" ? "#" + pid : view === "place" ? `#${pid}/${i + 1}` : view === "essay" ? `#${pid}/essay` : view === "course" ? "#course/" + cid : "";
+    const h = view === "mine" ? "#mine" : view === "share" ? "#share/" + state.shared.join(".") : view === "about" ? "#about" : view === "courses" ? "#courses" : view === "person" ? "#" + pid : view === "place" ? `#${pid}/${i + 1}` : view === "essay" ? `#${pid}/essay` : view === "course" ? "#course/" + cid : view === "village" ? "#village/" + cid : "";
     try { history.replaceState(null, "", location.href.split("#")[0] + h); } catch (e) {}
     try { if (parent !== window) parent.history.replaceState(null, "", parent.location.pathname + parent.location.search + h); } catch (e) {}
     try { if (parent !== window) parent.postMessage({ type: "watjip-arch-hash", hash: h }, "*"); } catch (e) {}
@@ -804,6 +858,7 @@ function fromHash() {
   if (a === "mine") return go("mine", null, null, true);
   if (a === "share") { state.shared = cleanTokens((n || "").split(".")); return go("share", null, null, true); }
   if (a === "courses") return go("courses", null, null, true);
+  if (a === "village") return go("village", null, null, true, n || "-");
   if (a === "course") return go("course", null, null, true, n);
   const p = personOf(a), list = listOf(p);
   if (!p) return go("home", null, null, true);
