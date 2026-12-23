@@ -265,6 +265,13 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
 .linkbox.on{display:block}
 .linkbox p{font-size:14.5px;line-height:1.6}
 .linkbox input{width:100%;height:44px;margin-top:6px;padding:0 10px;border:2px solid var(--ink);border-radius:10px;font:inherit;font-size:16px;color:var(--ink);background:#fff}
+.cstop em{font-style:normal;color:#B84300;font-weight:700}
+.picks{list-style:none;display:grid;gap:8px}
+.picks button{width:100%;display:flex;gap:12px;align-items:center;text-align:left;min-height:60px;padding:8px 10px 8px 12px;border:2px solid var(--ink);border-radius:16px;background:#fff}
+.picks .t{flex:1;min-width:0}
+.picks b{display:block;font-size:16.5px;line-height:1.35}
+.picks small{display:block;font-size:13px;color:var(--ink2);margin-top:2px}
+.picks i{flex:none;font-style:normal;font-size:13.5px;font-weight:700;padding:8px 11px;border-radius:18px;background:var(--orange);color:#fff}
 .note{margin-top:12px;font-size:14px;line-height:1.6;color:var(--ink2)}
 .toast{position:fixed;z-index:1500;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);display:none;align-items:center;gap:10px;max-width:calc(100vw - 24px);min-height:52px;padding:4px 6px 4px 18px;border-radius:26px;background:var(--ink);color:#fff;font-size:15px;font-weight:700;box-shadow:0 4px 14px rgba(58,32,16,.3);white-space:nowrap}
 .toast.on{display:flex}
@@ -316,7 +323,7 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
 <script src="data/places-goseongeun.js?v=2612210140"></script>
 <script src="data/places-baekseungheon.js?v=2612210140"></script>
 <script src="data/places-kangmyeongsuk.js?v=2612221000"></script>
-<script src="data/stories.js?v=2612231"></script>
+<script src="data/stories.js?v=2612232"></script>
 <script>
 /* 건축해설지도 — 화면 코드. 사람·장소·소개·코스 글은 data/ 폴더에서만 고칩니다. */
 (function(){
@@ -405,11 +412,32 @@ function addStory(id) {
   const v = stopOf(id).village, at = mine.map(t => stopOf(t).village).lastIndexOf(v);
   mine.splice(at < 0 ? mine.length : at + 1, 0, id); saveMine(); toast("코스에 추가했어요");
 }
+/* 출발 장소를 고르면: 같은 마을끼리 묶고, 가까운 마을 순서로 이음. 핀이 대략 위치라 마을 단위로만 정리하고, 마을 안에서는 담은 순서 그대로 둠 */
+function arrange(toks, start) {
+  const groups = new Map();
+  [start, ...toks.filter(t => t !== start)].forEach(t => { const s = stopOf(t), v = s.village || t; if (!groups.has(v)) groups.set(v, []); groups.get(v).push(s); });
+  const left = [...groups.values()].map(l => ({ l, lat: l.reduce((a, s) => a + s.x.lat, 0) / l.length, lng: l.reduce((a, s) => a + s.x.lng, 0) / l.length }));
+  const far = (a, b) => Math.hypot(a.lat - b.lat, (a.lng - b.lng) * .835);
+  const path = [left.shift()];
+  while (left.length) { const z = path[path.length - 1]; let k = 0; left.forEach((g, i) => { if (far(z, g) < far(z, left[k])) k = i; }); path.push(left.splice(k, 1)[0]); }
+  /* 왔던 길을 되돌아가는 구간이 있으면 뒤집어서 짧게 */
+  for (let again = true; again;) {
+    again = false;
+    for (let i = 1; i < path.length - 1; i++) for (let j = i + 1; j < path.length; j++) {
+      const now = far(path[i - 1], path[i]) + (path[j + 1] ? far(path[j], path[j + 1]) : 0), alt = far(path[i - 1], path[j]) + (path[j + 1] ? far(path[i], path[j + 1]) : 0);
+      if (alt < now - 1e-9) { path.splice(i, j - i + 1, ...path.slice(i, j + 1).reverse()); again = true; }
+    }
+  }
+  return path.flatMap(g => g.l.map(s => s.tok));
+}
+let picking = false;
 let toastT = 0;
-function toast(msg, link) {
+/* act = { label, run } 이면 그 버튼을, true 이면 '내 코스 보기'를 붙임 */
+function toast(msg, act) {
+  const link = act === true ? { label: "내 코스 보기", run: () => go("mine") } : act;
   const t = $("#toast"); t.className = "toast on" + (link ? "" : " plain");
-  t.innerHTML = `<span>${esc(msg)}</span>${link ? '<button>내 코스 보기</button>' : ""}`;
-  if (link) t.querySelector("button").onclick = () => { t.className = "toast"; go("mine"); };
+  t.innerHTML = `<span>${esc(msg)}</span>${link ? `<button>${link.label}</button>` : ""}`;
+  if (link) t.querySelector("button").onclick = () => { t.className = "toast"; link.run(); };
   clearTimeout(toastT); toastT = setTimeout(() => t.className = "toast", link ? 4000 : 2200);
 }
 const pins = {};
@@ -580,7 +608,7 @@ function courseView(c) {
 /* 내 코스(고치기 가능) · 받은 코스(보기만) */
 function stopItem(s, k, n, edit) {
   const c = s.p ? s.p.color : "#2A5478";
-  const head = `<span class="num" style="background:${c}">${k + 1}</span><span class="t"><b>${esc(s.x.name)}</b><small>${esc(s.village)} · ${s.p ? esc(s.p.name) : "이야기장소"}</small></span>`;
+  const head = `<span class="num" style="background:${c}">${k + 1}</span><span class="t"><b>${esc(s.x.name)}</b><small>${n > 1 && k === 0 ? "<em>출발</em> · " : n > 1 && k === n - 1 ? "<em>도착</em> · " : ""}${esc(s.village)} · ${s.p ? esc(s.p.name) : "이야기장소"}</small></span>`;
   return `<li class="cstop" data-stop="${s.tok}">
     <div class="cstop-t">${s.p ? `<button class="cstop-h" data-open="${s.tok}">${head}<i class="ar">›</i></button>` : `<div class="cstop-h">${head}</div>`}${edit ? `<button class="out" data-out="${s.tok}" aria-label="${esc0(plain(s.x.name))} 빼기">빼기</button>` : ""}</div>
     ${s.p ? "" : `<p class="d">${esc(s.x.desc)}</p>`}
@@ -592,10 +620,14 @@ function mineView() {
   if (!st.length) return `<div class="read">${top}<p class="lead">아직 담은 장소가 없어요.</p>
     <ol class="steps" style="margin-top:14px"><li><div><b>마음 가는 장소 담기</b><span>장소마다 있는 '담기'를 누르세요.</span></div></li><li><div><b>순서 정하기</b><span>담은 장소의 순서를 바꿔 나만의 길을 엮으세요.</span></div></li><li><div><b>함께 걷기</b><span>링크를 보내 다른 사람과 나누세요.</span></div></li></ol>
     <button class="btn pri" style="margin-top:18px" data-go="home">장소 고르러 가기</button></div>`;
+  if (picking && st.length > 1) return `<div class="read"><button class="back" data-pick=""><i class="ar">‹</i> 내 코스</button>
+    <h2 style="font-size:26px;margin:10px 0 8px">어디서 출발할까요?</h2>
+    <p class="lead">고르면 가까운 마을 순서로 정리돼요.</p>
+    <ol class="picks" style="margin-top:14px">${st.map(s => `<li><button data-start="${s.tok}"><span class="t"><b>${esc(s.x.name)}</b><small>${esc(s.village)} · ${s.p ? esc(s.p.name) : "이야기장소"}</small></span><i>여기서 출발</i></button></li>`).join("")}</ol></div>`;
   const vil = [...new Set(st.map(s => s.village))].map(v => [v, STORIES.filter(s => s.village === v && !mine.includes(s.id)).slice(0, 3)]).filter(([, l]) => l.length);
   return `<div class="read">${top}
     <p class="lead">${st.length}곳을 담았어요. 이 ${isPC() ? "컴퓨터" : "휴대폰"}에만 저장돼요.</p>
-    <div class="cbtns"><button class="btn pri" data-share="1">링크로 공유하기</button></div>
+    <div class="cbtns"><button class="btn pri" data-share="1">링크로 공유하기</button>${st.length > 1 ? `<button class="btn" data-pick="1">출발 장소 고르기</button>` : ""}</div>
     <div class="linkbox" id="linkbox"><p>아래 주소를 길게 눌러 복사하세요.</p><input id="linkIn" readonly aria-label="내 코스 주소"></div>
     <p class="sec-t">걷는 순서</p>
     <ol class="cstops">${st.map((s, k) => stopItem(s, k, st.length, true)).join("")}</ol>
@@ -632,6 +664,11 @@ function bindCourse(v) {
     [mine[a], mine[z]] = [mine[z], mine[a]]; saveMine(); render(true);
     const el = $("#view").querySelector(`[data-stop="${b.dataset.tok}"]`); if (!el) return;
     el.scrollIntoView({ block: "nearest" }); const again = el.querySelector(`[data-move="${b.dataset.move}"]`); if (again && !again.disabled) again.focus({ preventScroll: true });
+  });
+  v.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => { picking = !!b.dataset.pick; render(); });
+  v.querySelectorAll("[data-start]").forEach(b => b.onclick = () => {
+    const before = mine; mine = arrange(mine, b.dataset.start); saveMine(); picking = false; render();
+    toast("가까운 마을 순서로 정리했어요", { label: "되돌리기", run: () => { mine = before; saveMine(); if (state.view === "mine") render(); } });
   });
   v.querySelectorAll("[data-out]").forEach(b => b.onclick = () => { toggleMine(b.dataset.out); render(true); });
   v.querySelectorAll("[data-add]").forEach(b => b.onclick = () => { addStory(b.dataset.add); render(true); });
@@ -684,6 +721,7 @@ function render(keepScroll) {
   document.documentElement.style.setProperty("--c", p ? p.color : c ? (c.color || "#FF5F05") : "#3A7D44");
   renderPeople();
   const v = $("#view"), top0 = v.scrollTop;
+  if (state.view !== "mine") picking = false;
   v.innerHTML = state.view === "mine" ? mineView() : state.view === "share" ? shareView() : state.view === "about" ? aboutView() : state.view === "person" ? personView(p) : state.view === "place" ? placeView(p, state.place) : state.view === "course" ? courseView(c) : state.view === "essay" ? essayView(p) : state.view === "courses" ? coursesView() : homeView();
   v.scrollTop = keepScroll === true ? top0 : 0;
   bindCourse(v);
