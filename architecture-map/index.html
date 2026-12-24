@@ -333,7 +333,7 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
 
 <script src="lib/leaflet.js?v=2612180333"></script>
 <script src="data/jeju-outline.js?v=2612180333"></script>
-<script src="data/people.js?v=2612243"></script>
+<script src="data/people.js?v=2612244"></script>
 <script src="data/places-kimbyeongsu.js?v=2612180333"></script>
 <script src="data/places-leeyonggyu.js?v=2612180333"></script>
 <script src="data/places-janghanggwon.js?v=2612210140"></script>
@@ -656,7 +656,7 @@ function personView(p) {
       <div class="essay">${String(p.detail || "").split(/\n\n+/).map(t => `<p style="margin-bottom:14px">${esc(t)}</p>`).join("")}</div>
     </section>
     ${p.essay ? `<button class="essaylink" data-essay="1">${ic("open-book")}<small>더 읽기</small><b>${esc(p.essayTitle || "긴 글 읽기")}</b><span><i class="ar">›</i></span></button>` : ""}
-    ${p.tips && p.tips.length ? `<p class="sec-t">${ic("lightbulb")}둘러보기 팁</p><ul class="dots">${p.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+    ${tipsBox(p)}
     <p class="sec-t">장소 ${list.length}곳</p>
     <ol class="plist">${list.map((x, i) => placeCard(p, i, x, `data-i="${i}"`)).join("")}</ol>`}
     ${foot()}</div>`;
@@ -679,8 +679,10 @@ function courseView(c) {
     <ol class="plist">${st.map(s => placeCard(s.p, s.i, s.x, `data-pp="${s.p.id}" data-i="${s.i}"`)).join("")}</ol>
     ${foot()}</div>`;
 }
+const tipsBox = p => p.tips && p.tips.length ? `<p class="sec-t">${ic("lightbulb")}둘러보기 팁</p><ul class="dots">${p.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : "";
 function villageList(p) {
   return `<section class="theme"><h3>${esc(p.theme)}</h3><p class="lead">${esc(p.summary)}</p></section>
+    ${tipsBox(p)}
     <nav class="jump" aria-label="지역 고르기">${window.VILLAGES.map((r, k) => `<button data-jump="${k}">${esc(r.region)}</button>`).join("")}</nav>
     ${window.VILLAGES.map((r, k) => `<section class="region" data-region="${k}"><h3>${esc(r.region)}</h3><p>${esc(r.note)}</p>
       <ol class="vlist">${r.list.map(v => { const g = villageStops(v); return `<li><button data-village="${v.id}"><span><b>${esc(v.name)}</b><small>건축가의 장소 ${g.places.length}곳${g.stories.length ? ` · 이야기장소 ${g.stories.length}곳` : ""}</small></span><i class="ar">›</i></button></li>`; }).join("")}</ol></section>`).join("")}`;

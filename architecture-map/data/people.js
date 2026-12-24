@@ -122,6 +122,11 @@ window.PEOPLE = [
   { id: "munjuhyeon", status: "open", color: "#3D7EF5", avatar: "img/people/munjuhyeon.webp", name: "문주현", org: "건축을 전공하고, 제주의 장소와 이야기를 콘텐츠로 풀어내는 문화기획자", intro: "",
     theme: "건축 따라 동네탐험",
     summary: "건축가들이 발견한 장소 사이에서 만나는 제주의 동네와 이야기.",
+    tips: [
+      "건축가의 장소 한 곳을 먼저 고르고, 같은 마을의 이야기장소까지 이어서 걸어 보기",
+      "추천 장소 외에 나만의 매력 장소 발견하기",
+      "마음에 남는 장소를 '내 코스'에 담아 나만의 동네탐험 코스 만들기"
+    ],
     villages: true /* 마을 글은 data/villages.js */ }
 ];
 
