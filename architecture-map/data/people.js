@@ -100,7 +100,7 @@ window.PEOPLE = [
     detail: "1946년에서 1988년 까지 준공된 도내 건축물 중 제주시 동지역 중 아라, 영평, 한림, 서귀포시 강정, 법환, 월평 등의 지역을 현장조사하였으며, 그 중 건축자산 후보로 선정한 건축물을 추림.",
     tips: [
       "역사, 사회문화, 예술, 경관적 가치 중 어떤 가치에 부합하는지 살펴보기",
-      "건축물이 없어지기 전에 최대한 빨리 가서 보기(언제 사라질지 몰라요…..)"
+      "건축물이 없어지기 전에 최대한 빨리 가서 보기\n(언제 사라질지 몰라요…..)"
     ],
     places: "baekseungheon" },
   { id: "kangmyeongsuk", status: "open", color: "#FF7A3D", avatar: "img/people/kangmyeongsuk.webp",
