@@ -120,8 +120,8 @@ window.PEOPLE = [
     ],
     places: "kangmyeongsuk" },
   { id: "munjuhyeon", status: "open", color: "#3D7EF5", avatar: "img/people/munjuhyeon.webp", name: "문주현", org: "문화기획자", intro: "",
-    theme: "마을로 읽는 건축해설지도",
-    summary: "건축가들이 고른 장소를 마을로 묶어, 마을 이야기와 함께 읽는 목록",
+    theme: "건축 따라 동네탐험",
+    summary: "건축가들이 발견한 장소 사이에서 만나는 제주의 동네와 이야기.",
     villages: true /* 마을 글은 data/villages.js */ }
 ];
 
