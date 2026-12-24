@@ -311,7 +311,6 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
     <span style="min-width:0"><b id="tTitle"></b><small id="tSub"></small></span>
   </button>
   <button class="tbtn" id="aboutBtn"><img class="ic" src="img/icons/folded-map.webp" alt="">소개</button>
-  <button class="tbtn" id="courseBtn"><img class="ic" src="img/icons/road.webp" alt="">추천코스</button>
   <button class="tbtn mine" id="mineBtn">내 코스<span class="cnt" id="mineCnt"></span></button>
 </header>
 
@@ -334,7 +333,7 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
 
 <script src="lib/leaflet.js?v=2612180333"></script>
 <script src="data/jeju-outline.js?v=2612180333"></script>
-<script src="data/people.js?v=2612233"></script>
+<script src="data/people.js?v=2612241"></script>
 <script src="data/places-kimbyeongsu.js?v=2612180333"></script>
 <script src="data/places-leeyonggyu.js?v=2612180333"></script>
 <script src="data/places-janghanggwon.js?v=2612210140"></script>
@@ -391,7 +390,7 @@ const state = { view: "home", person: null, place: null, course: null, back: nul
    항목 = 짧은 표시. 건축가 장소는 사람 표시+번호(kb13), 이야기장소는 s번호(s5). 공유 링크에도 같은 표시를 씀 */
 const STORIES = window.STORIES || [], CODE = window.PERSON_CODE || {}, VILLAGE = window.PLACE_VILLAGE || {};
 const LINKS = window.STORY_LINKS || {}, STORY_COLOR = (PEOPLE.find(p => p.villages) || {}).color || "#3D7EF5"; /* 이야기장소는 문주현 색 */
-const KEY = "watjip-arch-mine", END_KEY = "watjip-arch-end", HOME_ORIGIN = new URL(window.SHARE_URL).origin;
+const KEY = "watjip-arch-mine", OPT_KEY = "watjip-arch-opt", HOME_ORIGIN = new URL(window.SHARE_URL).origin;
 const tokenOf = (pid, no) => CODE[pid] + no;
 function stopOf(tok) {
   const s = STORIES.find(x => x.id === tok);
@@ -412,11 +411,23 @@ const villageStops = v => {
 const cleanTokens = a => [...new Set((Array.isArray(a) ? a : []).map(String))].filter(t => stopOf(t));
 function readMine() { try { return cleanTokens(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) { return []; } }
 let mine = readMine();
+/* 순서 정하는 방법: 보통은 가까운 순으로 자동으로 이음. manual = 화살표로 직접 바꾼 순서를 그대로 둠, start·end = 직접 고른 출발·도착 */
+const NO_OPT = { manual: false, start: "", end: "" };
+function readOpt() { try { return { ...NO_OPT, ...JSON.parse(localStorage.getItem(OPT_KEY) || "{}") }; } catch (e) { return { ...NO_OPT }; } }
+let opt = readOpt();
+/* 홈페이지 쪽에는 장소 목록만 저장되므로, 순서 정하는 방법도 목록 끝에 표시로 붙여 보냄 */
+const packOpt = () => [opt.manual && "~manual", opt.start && "~start:" + opt.start, opt.end && "~end:" + opt.end].filter(Boolean);
+const unpackOpt = a => { const o = { ...NO_OPT }; a.map(String).forEach(t => { if (t === "~manual") o.manual = true; else if (t.startsWith("~start:")) o.start = t.slice(7); else if (t.startsWith("~end:")) o.end = t.slice(5); }); return o; };
+function relay() {
+  if (!mine.includes(opt.start)) opt.start = ""; if (!mine.includes(opt.end)) opt.end = "";
+  if (!opt.manual) mine = nearest(mine, opt.start, opt.end);
+}
 const embedded = window.parent !== window;
 function saveMine() {
-  try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch (e) {}
+  relay();
+  try { localStorage.setItem(KEY, JSON.stringify(mine)); localStorage.setItem(OPT_KEY, JSON.stringify(opt)); } catch (e) {}
   /* 홈페이지 안에서 열렸을 때는 홈페이지 쪽에도 저장을 부탁 (아이폰은 끼워 넣은 화면의 저장을 지울 수 있음) */
-  if (embedded) try { parent.postMessage({ type: "watjip-arch-save", items: mine }, HOME_ORIGIN); } catch (e) {}
+  if (embedded) try { parent.postMessage({ type: "watjip-arch-save", items: [...mine, ...packOpt()] }, HOME_ORIGIN); } catch (e) {}
   syncCount();
 }
 function syncCount() { $("#mineCnt").textContent = mine.length || ""; $("#mineBtn").setAttribute("aria-label", `내 코스 ${mine.length}곳`); }
@@ -424,21 +435,17 @@ if (embedded) {
   addEventListener("message", e => {
     if (e.source !== parent || e.origin !== HOME_ORIGIN || !e.data || e.data.type !== "watjip-arch-mine") return;
     const got = cleanTokens(e.data.items); if (mine.length || !got.length) return;
-    mine = got; try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch (err) {}
-    syncCount(); if (state.view !== "home" && state.view !== "about") render(true);
+    mine = got; opt = unpackOpt(e.data.items); saveMine(); if (state.view !== "home" && state.view !== "about") render(true);
   });
   try { parent.postMessage({ type: "watjip-arch-load" }, HOME_ORIGIN); } catch (e) {}
 }
-/* 직접 고른 도착 장소. 그 뒤에 장소를 더 담아도 맨 끝에 그대로 둠 */
-let endTok = ""; try { endTok = localStorage.getItem(END_KEY) || ""; } catch (e) {}
-function setEnd(tok) { endTok = tok || ""; try { endTok ? localStorage.setItem(END_KEY, endTok) : localStorage.removeItem(END_KEY); } catch (e) {} }
 function addMine(change) {
-  const hold = endTok && mine[mine.length - 1] === endTok;
+  const hold = opt.end && mine[mine.length - 1] === opt.end;
   change();
-  if (hold) mine = [...mine.filter(t => t !== endTok), endTok];
+  if (hold) mine = [...mine.filter(t => t !== opt.end), opt.end];
 }
 /* 다른 탭에서 바꾼 것도 맞춤 */
-addEventListener("storage", e => { if (e.key === KEY) { mine = readMine(); syncCount(); if (state.view === "mine") render(true); } });
+addEventListener("storage", e => { if (e.key === KEY || e.key === OPT_KEY) { mine = readMine(); opt = readOpt(); syncCount(); if (state.view === "mine") render(true); } });
 function toggleMine(tok) {
   const had = mine.includes(tok);
   if (had) mine = mine.filter(t => t !== tok); else addMine(() => mine = [...mine, tok]);
@@ -450,29 +457,46 @@ function addStory(id) {
   const v = stopOf(id).village, at = mine.map(t => stopOf(t).village).lastIndexOf(v);
   addMine(() => mine.splice(at < 0 ? mine.length : at + 1, 0, id)); saveMine(); toast("코스에 추가했어요");
 }
-/* 출발(과 도착) 장소를 고르면: 도착 장소가 있는 마을을 맨 끝에 두고, 그 사이는 같은 마을끼리 묶고, 가까운 마을 순서로 이음. 핀이 대략 위치라 마을 단위로만 정리하고, 마을 안에서는 담은 순서 그대로 둠 */
-function arrange(toks, start, end) {
-  const groups = new Map();
-  [start, ...toks.filter(t => t !== start && t !== end)].forEach(t => { const s = stopOf(t), v = s.village || t; if (!groups.has(v)) groups.set(v, []); groups.get(v).push(s); });
-  /* 도착 장소: 출발과 다른 마을이면 그 마을 전체를 끝으로, 같은 마을이면 그 장소만 끝으로 */
-  let tail = null;
-  if (end) { const s = stopOf(end), v = s.village || end, same = v === (stopOf(start).village || start); tail = [...(same ? [] : groups.get(v) || []), s]; if (!same) groups.delete(v); }
-  const mid = l => ({ l, lat: l.reduce((a, s) => a + s.x.lat, 0) / l.length, lng: l.reduce((a, s) => a + s.x.lng, 0) / l.length });
-  const left = [...groups.values()].map(mid);
-  const far = (a, b) => Math.hypot(a.lat - b.lat, (a.lng - b.lng) * .835);
-  const path = [left.shift()];
-  while (left.length) { const z = path[path.length - 1]; let k = 0; left.forEach((g, i) => { if (far(z, g) < far(z, left[k])) k = i; }); path.push(left.splice(k, 1)[0]); }
-  const stay = tail ? 1 : 0; if (tail) path.push(mid(tail));
-  /* 왔던 길을 되돌아가는 구간이 있으면 뒤집어서 짧게 */
-  for (let again = true; again;) {
-    again = false;
-    for (let i = 1; i < path.length - 1; i++) for (let j = i + 1; j < path.length - stay; j++) {
-      const now = far(path[i - 1], path[i]) + (path[j + 1] ? far(path[j], path[j + 1]) : 0), alt = far(path[i - 1], path[j]) + (path[j + 1] ? far(path[i], path[j + 1]) : 0);
-      if (alt < now - 1e-9) { path.splice(i, j - i + 1, ...path.slice(i, j + 1).reverse()); again = true; }
+/* 담은 장소를 모두 지나는 가장 짧은 순서(직선거리). 출발·도착을 골랐으면 양 끝에 고정하고, 고르지 않았으면 가장 짧아지는 곳을 양 끝으로 삼음 */
+function nearest(toks, start, end) {
+  const n = toks.length; if (n < 2) return toks;
+  const at = toks.map(t => stopOf(t).x), D = at.map(a => at.map(b => Math.hypot(a.lat - b.lat, (a.lng - b.lng) * .835)));
+  const S = toks.indexOf(start), E = toks.indexOf(end), lo = S < 0 ? 0 : 1, hi = E < 0 ? n - 1 : n - 2;
+  const d = (a, b) => a === undefined || b === undefined ? 0 : D[a][b], len = p => p.reduce((t, x, i) => t + d(p[i - 1], x), 0);
+  /* 가까운 곳부터 차례로 이은 뒤, 구간을 뒤집거나 옮겨서 더 짧아지면 바꿈 */
+  const tidy = p => {
+    for (let again = true; again;) {
+      again = false;
+      for (let i = lo; i <= hi; i++) for (let j = i + 1; j <= hi; j++)
+        if (d(p[i - 1], p[j]) + d(p[i], p[j + 1]) < d(p[i - 1], p[i]) + d(p[j], p[j + 1]) - 1e-9) { p.splice(i, j - i + 1, ...p.slice(i, j + 1).reverse()); again = true; }
+      for (let size = 1; size <= 3; size++) for (let i = lo; i + size - 1 <= hi; i++) {
+        const seg = p.slice(i, i + size), rest = [...p.slice(0, i), ...p.slice(i + size)], a = seg[0], z = seg[size - 1];
+        const gain = d(p[i - 1], a) + d(z, p[i + size]) - d(p[i - 1], p[i + size]);
+        let best = 1e-9, to = -1, flip = false;
+        for (let k = lo; k <= hi - size + 1; k++) {
+          const l = rest[k - 1], r = rest[k], base = gain + d(l, r);
+          if (base - d(l, a) - d(z, r) > best) { best = base - d(l, a) - d(z, r); to = k; flip = false; }
+          if (base - d(l, z) - d(a, r) > best) { best = base - d(l, z) - d(a, r); to = k; flip = true; }
+        }
+        if (to >= 0) { rest.splice(to, 0, ...(flip ? seg.reverse() : seg)); p = rest; again = true; }
+      }
     }
+    return p;
+  };
+  const all = toks.map((_, i) => i);
+  let best = all, min = (S < 0 || S === 0) && (E < 0 || E === n - 1) ? len(all) : Infinity;
+  for (const from of S >= 0 ? [S] : all.filter(i => i !== E).slice(0, 24)) {
+    const left = all.filter(i => i !== from && i !== E), p = [from];
+    while (left.length) { const z = p[p.length - 1]; let k = 0; left.forEach((x, i) => { if (D[z][x] < D[z][left[k]]) k = i; }); p.push(left.splice(k, 1)[0]); }
+    if (E >= 0) p.push(E);
+    const q = tidy(p), l = len(q); if (l < min - 1e-9) { best = q; min = l; }
   }
-  return path.flatMap(g => g.l.map(s => s.tok));
+  /* 양 끝이 자유로우면 방향은 어느 쪽이든 길이가 같으니, 지금 첫 장소가 앞쪽에 오게 */
+  if (S < 0 && E < 0 && best.indexOf(0) > (n - 1) / 2) best.reverse();
+  return best.map(i => toks[i]);
 }
+/* 이미 담아 둔 코스도 처음 열 때 가까운 순으로 이음 */
+relay();
 /* 마을째 담기: 이미 담은 곳은 두고, 같은 마을이 있으면 그 뒤에 이어 붙임 */
 function addVillage(v) {
   const g = villageStops(v), add = [...g.places, ...g.stories].map(s => s.tok).filter(t => !mine.includes(t));
@@ -600,8 +624,6 @@ function aboutView() {
     <h1>${esc(INFO.title)}</h1>
     <div class="about-body">${(ABOUT.body || []).map(t => `<p>${esc(t)}</p>`).join("")}</div>
     ${ABOUT.sign ? `<p class="sign">${esc(ABOUT.sign)}</p>` : ""}
-    ${ABOUT.how && ABOUT.how.length ? `<p class="sec-t">이렇게 보세요</p>
-    <ol class="steps">${ABOUT.how.map(([b, s]) => `<li><div><b>${esc(b)}</b><span>${esc(s)}</span></div></li>`).join("")}</ol>` : ""}
     <p class="sec-t">참여한 사람들</p>
     <div class="plist-mini">${PEOPLE.map(p => `<button data-p="${p.id}">${ava(p)}<span>${esc(p.name)}</span></button>`).join("")}</div>
     ${ABOUT.manners && ABOUT.manners.length ? `<p class="sec-t">둘러볼 때</p><ul class="dots">${ABOUT.manners.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}</div>`;
@@ -689,12 +711,12 @@ function stopItem(s, k, n, edit) {
 function mineView() {
   const st = mine.map(stopOf), top = `<button class="back" data-go="home"><i class="ar">‹</i> 처음으로</button><h2 style="font-size:26px;margin:10px 0 8px">내 코스</h2>`;
   if (!st.length) return `<div class="read">${top}<p class="lead">아직 담은 장소가 없어요.</p>
-    <ol class="steps" style="margin-top:14px"><li><div><b>마음 가는 장소 담기</b><span>장소마다 있는 '담기'를 누르세요.</span></div></li><li><div><b>순서 정하기</b><span>담은 장소의 순서를 바꿔 나만의 길을 엮으세요.</span></div></li><li><div><b>함께 걷기</b><span>링크를 보내 다른 사람과 나누세요.</span></div></li></ol>
+    <ol class="steps" style="margin-top:14px"><li><div><b>마음 가는 장소 담기</b><span>장소마다 있는 '담기'를 누르세요.</span></div></li><li><div><b>코스 보기</b><span>담은 장소를 가까운 순으로 이어 드려요. 순서는 바꿀 수 있어요.</span></div></li><li><div><b>함께 걷기</b><span>링크를 보내 다른 사람과 나누세요.</span></div></li></ol>
     <button class="btn pri" style="margin-top:18px" data-go="home">장소 고르러 가기</button></div>`;
   const pickList = (l, key, label) => `<ol class="picks" style="margin-top:14px">${l.map(s => `<li><button data-${key}="${s.tok}"><span class="t"><b>${esc(s.x.name)}</b><small>${esc(s.village)} · ${s.p ? esc(s.p.name) : "이야기장소"}</small></span><i>${label}</i></button></li>`).join("")}</ol>`;
   if (picking && startTok && st.length > 2) return `<div class="read"><button class="back" data-pick="1"><i class="ar">‹</i> 출발 장소 다시 고르기</button>
     <h2 style="font-size:26px;margin:10px 0 8px">어디서 끝낼까요?</h2>
-    <p class="lead">출발은 ${esc(stopOf(startTok).x.name)}. 그 사이는 가까운 마을 순서로 이어 드려요.</p>
+    <p class="lead">출발은 ${esc(stopOf(startTok).x.name)}. 그 사이는 가까운 순으로 이어 드려요.</p>
     <div class="cbtns"><button class="btn" data-end="">끝은 알아서 정하기</button></div>
     ${pickList(st.filter(s => s.tok !== startTok), "end", "여기서 끝")}</div>`;
   if (picking && st.length > 1) return `<div class="read"><button class="back" data-pick=""><i class="ar">‹</i> 내 코스</button>
@@ -707,6 +729,7 @@ function mineView() {
     <div class="cbtns"><button class="btn pri" data-share="1">링크로 공유하기</button>${st.length > 1 ? `<button class="btn" data-pick="1">출발·도착 고르기</button>` : ""}</div>
     <div class="linkbox" id="linkbox"><p>아래 주소를 길게 눌러 복사하세요.</p><input id="linkIn" readonly aria-label="내 코스 주소"></div>
     <p class="sec-t">걷는 순서</p>
+    ${st.length > 2 ? opt.manual ? `<p class="lead">직접 바꾼 순서예요.</p><div class="cbtns" style="margin:8px 0 12px"><button class="btn" data-near="1">가까운 순으로 다시 잇기</button></div>` : `<p class="lead" style="margin-bottom:12px">가까운 순으로 이었어요. 화살표로 바꿀 수 있어요.</p>` : ""}
     <ol class="cstops">${st.map((s, k) => stopItem(s, k, st.length, true)).join("")}</ol>
     ${vil.length ? `<p class="sec-t">이 마을에서 함께 볼 이야기장소</p>
     ${vil.map(([v, l]) => `<section class="vil"><h3>${esc(v)}</h3>${l.map(storyCard).join("")}</section>`).join("")}` : ""}
@@ -736,23 +759,26 @@ function bindCourse(v) {
   v.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { const s = stopOf(b.dataset.open); go("place", s.p.id, s.i, false, null, state.view); });
   v.querySelectorAll("[data-move]").forEach(b => b.onclick = () => {
     const a = mine.indexOf(b.dataset.tok), z = a + +b.dataset.move; if (a < 0 || z < 0 || z >= mine.length) return;
-    [mine[a], mine[z]] = [mine[z], mine[a]]; saveMine(); render(true);
+    [mine[a], mine[z]] = [mine[z], mine[a]]; opt.manual = true;
+    if (mine[0] !== opt.start) opt.start = ""; if (mine[mine.length - 1] !== opt.end) opt.end = "";
+    saveMine(); render(true);
     const el = $("#view").querySelector(`[data-stop="${b.dataset.tok}"]`); if (!el) return;
     el.scrollIntoView({ block: "nearest" }); const again = el.querySelector(`[data-move="${b.dataset.move}"]`); if (again && !again.disabled) again.focus({ preventScroll: true });
   });
   v.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => { picking = !!b.dataset.pick; startTok = ""; render(); });
   const finish = (from, to) => {
-    const before = mine, end0 = endTok; mine = arrange(mine, from, to); setEnd(to); saveMine(); picking = false; startTok = ""; render();
-    toast(to ? "출발부터 도착까지 이었어요" : "가까운 마을 순서로 정리했어요", { label: "되돌리기", run: () => { mine = before; setEnd(end0); saveMine(); if (state.view === "mine") render(); } });
+    const before = mine, opt0 = opt; opt = { manual: false, start: from, end: to }; saveMine(); picking = false; startTok = ""; render();
+    toast(to ? "출발부터 도착까지 이었어요" : "가까운 순으로 이었어요", { label: "되돌리기", run: () => { mine = before; opt = opt0; saveMine(); if (state.view === "mine") render(); } });
   };
+  v.querySelectorAll("[data-near]").forEach(b => b.onclick = () => finish(opt.start, opt.end));
   v.querySelectorAll("[data-start]").forEach(b => b.onclick = () => { if (mine.length < 3) return finish(b.dataset.start, ""); startTok = b.dataset.start; render(); });
   v.querySelectorAll("[data-end]").forEach(b => b.onclick = () => finish(startTok, b.dataset.end));
   v.querySelectorAll("[data-out]").forEach(b => b.onclick = () => { toggleMine(b.dataset.out); render(true); });
   v.querySelectorAll("[data-add]").forEach(b => b.onclick = () => { addStory(b.dataset.add); render(true); });
   v.querySelectorAll("[data-share]").forEach(b => b.onclick = shareMine);
-  v.querySelectorAll("[data-take]").forEach(b => b.onclick = () => { addMine(() => mine = cleanTokens([...mine, ...state.shared])); saveMine(); go("mine"); toast("내 코스에 더했어요"); });
+  v.querySelectorAll("[data-take]").forEach(b => b.onclick = () => { if (!mine.length) opt = { ...NO_OPT, manual: true }; /* 받은 코스는 보낸 사람이 정한 순서 그대로 */ addMine(() => mine = cleanTokens([...mine, ...state.shared])); saveMine(); go("mine"); toast("내 코스에 더했어요"); });
   /* 실수로 지우지 않게 두 번 눌러야 비움 */
-  v.querySelectorAll("[data-clear]").forEach(b => b.onclick = () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "한 번 더 누르면 비워져요"; setTimeout(() => { delete b.dataset.sure; b.textContent = "모두 비우기"; }, 3000); return; } mine = []; saveMine(); render(); });
+  v.querySelectorAll("[data-clear]").forEach(b => b.onclick = () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "한 번 더 누르면 비워져요"; setTimeout(() => { delete b.dataset.sure; b.textContent = "모두 비우기"; }, 3000); return; } mine = []; opt = { ...NO_OPT }; saveMine(); render(); });
 }
 function essayView(p) {
   const e = ESSAYS[p.essay];
@@ -888,7 +914,7 @@ function fromHash() {
   if (a === "about") return go("about", null, null, true);
   if (a === "mine") return go("mine", null, null, true);
   if (a === "share") { state.shared = cleanTokens((n || "").split(".")); return go("share", null, null, true); }
-  if (a === "courses") return go("courses", null, null, true);
+  if (a === "courses") return go(COURSES.length ? "courses" : "home", null, null, true);
   if (a === "village") return go("village", null, null, true, n || "-");
   if (a === "course") return go("course", null, null, true, n);
   const p = personOf(a), list = listOf(p);
@@ -899,7 +925,6 @@ function fromHash() {
 }
 $("#homeBtn").onclick = () => go("home");
 $("#aboutBtn").onclick = () => go("about");
-$("#courseBtn").onclick = () => go("courses");
 $("#mineBtn").onclick = () => go("mine");
 syncCount();
 addEventListener("hashchange", fromHash);
