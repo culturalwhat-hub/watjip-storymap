@@ -15,7 +15,7 @@ window.PLACES.kangmyeongsuk = [
   { no: 5, name: "고내리 포구 끝에서", sub: "고내봉 + 고내리", address: "제주시 애월읍 고내포구", lat: 33.4636, lng: 126.3352, approx: true,
     desc: "고내포구 끝에서 바라본 고내봉과 고내리", tip: "해 질 무렵 간조 시간 때 고내포구 끝에서 바라보길 추천함.", photos: ["05_1", "05_2"], source: "강명숙" },
   { no: 6, name: "고내리 마을집-1", sub: "고내봉 + 고내리", address: "제주시 애월읍 애월해안로 226", lat: 33.4630, lng: 126.3388, approx: true,
-    desc: "바다를 향한 작은 창들의 모임 (솔트스테이)", tip: "객실에 불이 들어오면 객실마다 세 개의 창들의 모임이 시작된다.", photos: ["06_1"], source: "강명숙" },
+    desc: "바다를 향한 작은 창들의 모임 (솔트스테이)", tip: "객실에 불이 들어오면 객실마다 세 개의 창들이 모임이 시작된다.", photos: ["06_1"], source: "강명숙" },
   { no: 7, name: "고내리 마을집-2", sub: "고내봉 + 고내리", address: "제주시 애월읍 고내로7길 28", lat: 33.4618, lng: 126.3370, approx: true,
     desc: "고내 시오 & 고양이 전망대", tip: "고내마을 한복판 작은 집 뒤편에 큰 팽나무 두 그루가 작은 집의 배경이 되어준다.", photos: ["07_1"], source: "강명숙" },
   { no: 8, name: "고내리 마을집-3", sub: "고내봉 + 고내리", address: "제주시 애월읍 고내로7길 10-2", lat: 33.4612, lng: 126.3384, approx: true, outside: true,
@@ -27,7 +27,7 @@ window.PLACES.kangmyeongsuk = [
   { no: 11, name: "종달리 마을집-2", sub: "지미봉 + 종달리", address: "제주시 구좌읍 종달로3길 17-2", lat: 33.4950, lng: 126.9040, approx: true, outside: true,
     desc: "지미봉을 향한 화살집", tip: "지미봉을 배경으로 하는 이 집은 전면에 삼각형 집으로 인해 지미봉으로 시선을 이끈다.", photos: ["11_1"], source: "강명숙" },
   { no: 12, name: "종달리 마을집-3", sub: "지미봉 + 종달리", address: "제주시 구좌읍 종달로3길 33-15", lat: 33.4960, lng: 126.9051, approx: true, outside: true,
-    desc: "포도송이집-2", tip: "이 집 앞을 중심으로 포도송이처럼 연결된 길의 끝에는 지미봉과 어울리는 제주의 집들이 보인다.", photos: ["12_1"], source: "강명숙" },
+    desc: "포도송이집-2", tip: "이 집 앞을 중심으로 포도송이처럼 연결된 길에 끝에는 지미봉과 어울리는 제주의 집들이 보인다.", photos: ["12_1"], source: "강명숙" },
   { no: 13, name: "종달리 마을집-4", sub: "지미봉 + 종달리", address: "제주시 구좌읍 종달로3길 9", lat: 33.4945, lng: 126.9035, approx: true, outside: true,
     desc: "지미봉 아래 주황색 지붕 집", tip: "주황색 모임지붕의 라인과 지미봉의 능선을 닮은 집", photos: ["13_1"], source: "강명숙" }
 ];
