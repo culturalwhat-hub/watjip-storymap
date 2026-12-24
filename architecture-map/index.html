@@ -336,7 +336,7 @@ html,body,.read,.read *{touch-action:manipulation}
 <script src="lib/leaflet.js?v=2612180333"></script>
 <script src="data/jeju-outline.js?v=2612180333"></script>
 <script src="data/people.js?v=2612253"></script>
-<script src="data/places-kimbyeongsu.js?v=2612253"></script>
+<script src="data/places-kimbyeongsu.js?v=2612254"></script>
 <script src="data/places-leeyonggyu.js?v=2612253"></script>
 <script src="data/places-janghanggwon.js?v=2612253"></script>
 <script src="data/places-baekjisuk.js?v=2612253"></script>
@@ -811,7 +811,7 @@ function placeView(p, i) {
     ${x.tip ? `<div class="look"><b>${ic("magnifier")}눈여겨보기</b><ul>${x.tip.split("\n").map(t => `<li>${esc(t.trim())}</li>`).join("")}</ul></div>` : ""}
     <div class="addr">${x.address ? `${ic("address-pin")}<span>${esc(x.address)}</span>` : ""}<span class="go">${mapLinks(x.q || x.address)}</span></div>
     ${keepBtn(tokenOf(p.id, x.no), true)}
-    <div class="src"><span>${ic("camera")}<span>${x.source && x.source !== p.name && !/^직접 ?촬영$/.test(x.source) ? `사진<i class="dot">·</i>${esc(x.source)}<span class="sep"></span>글` : x.source ? "사진/글" : "글"}<i class="dot">·</i>${esc(p.name)}</span></span></div>
+    ${x.source ? `<div class="src"><span>${ic("camera")}<span>${x.source && x.source !== p.name && !/^직접 ?촬영$/.test(x.source) ? `사진<i class="dot">·</i>${esc(x.source)}<span class="sep"></span>글` : "사진/글"}<i class="dot">·</i>${esc(p.name)}</span></span></div>` : ""}
     ${near.length ? `<p class="sec-t">${esc(vil)}의 동네 이야기</p>${near.map(storyCard).join("")}` : ""}
     <div class="pager"><button data-step="-1" ${i === 0 ? "disabled" : ""}><i class="ar">‹</i> 이전 장소</button><button class="next" data-step="1" ${i === list.length - 1 ? "disabled" : ""}>다음 장소 <i class="ar">›</i></button></div>
     <button class="tolist" data-go="person"><i class="ar">‹</i> 이전 목록으로</button></div>`;
@@ -888,7 +888,7 @@ function openLb(p, x, k) { Object.assign(lb, { p, x, k }); showLb(); $("#lb").cl
 function showLb() {
   const n = lb.x.photos.length; lb.k = (lb.k + n) % n;
   $("#lbImg").src = imgPath(lb.p.id, lb.x.photos[lb.k]); $("#lbImg").alt = `${lb.x.name} 사진 ${lb.k + 1}`;
-  $("#lbSrc").textContent = (n > 1 ? `${lb.k + 1} / ${n} · ` : "") + (lb.x.source ? "사진 · " + lb.x.source : "");
+  $("#lbSrc").textContent = [n > 1 ? `${lb.k + 1} / ${n}` : "", lb.x.source ? "사진 · " + lb.x.source : ""].filter(Boolean).join(" · ");
   $("#lbPrev").style.display = $("#lbNext").style.display = n > 1 ? "" : "none";
 }
 $("#lbPrev").onclick = e => { e.stopPropagation(); lb.k--; showLb(); };
