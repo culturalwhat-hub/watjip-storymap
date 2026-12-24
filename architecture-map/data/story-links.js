@@ -40,7 +40,7 @@ window.STORY_LINKS = {
   s47: { org: "비짓제주", url: "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000020343" },
   s48: { org: "비짓제주", url: "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000021292" },
   s49: { org: "비짓제주", url: "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500417" },
-  s50: { org: "한국민족문화대백과사전", url: "https://encykorea.aks.ac.kr/Article/E0015370" },
+  s50: { org: "한국민족문화대백과사전", url: "https://encykorea.aks.ac.kr/Article/E0015370", label: "불미공예란?" },
   s51: { org: "국가유산포털", url: "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=2333900024300" },
   s52: { org: "비짓제주", url: "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500701" },
   s53: { org: "비짓제주", url: "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000018797" },
@@ -59,5 +59,7 @@ window.STORY_LINKS = {
   s67: { org: "대한민국 구석구석", url: "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7e88e2e8-0da2-4815-b131-7e60365d978d" },
   s68: { org: "비짓제주", url: "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000007858" },
   s69: { org: "제주개발공사 삼다소담", url: "https://webzine.jpdc.co.kr/html/vol05/sub02_01.php" },
-  s71: { org: "국가유산포털", url: "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=4415008120000" }
+  s71: { org: "국가유산포털", url: "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=4415008120000" },
+  s74: { org: "비짓제주", url: "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000020871" },
+  s79: { org: "디지털서귀포문화대전", url: "https://seogwipo.grandculture.net/seogwipo/toc/GC04600740" }
 };
