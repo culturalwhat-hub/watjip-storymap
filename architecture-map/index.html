@@ -335,14 +335,14 @@ html,body,.read,.read *{touch-action:manipulation}
 
 <script src="lib/leaflet.js?v=2612180333"></script>
 <script src="data/jeju-outline.js?v=2612180333"></script>
-<script src="data/people.js?v=2612250"></script>
-<script src="data/places-kimbyeongsu.js?v=2612252"></script>
-<script src="data/places-leeyonggyu.js?v=2612252"></script>
-<script src="data/places-janghanggwon.js?v=2612252"></script>
-<script src="data/places-baekjisuk.js?v=2612249"></script>
-<script src="data/places-goseongeun.js?v=2612252"></script>
-<script src="data/places-baekseungheon.js?v=2612252"></script>
-<script src="data/places-kangmyeongsuk.js?v=2612252"></script>
+<script src="data/people.js?v=2612253"></script>
+<script src="data/places-kimbyeongsu.js?v=2612253"></script>
+<script src="data/places-leeyonggyu.js?v=2612253"></script>
+<script src="data/places-janghanggwon.js?v=2612253"></script>
+<script src="data/places-baekjisuk.js?v=2612253"></script>
+<script src="data/places-goseongeun.js?v=2612253"></script>
+<script src="data/places-baekseungheon.js?v=2612253"></script>
+<script src="data/places-kangmyeongsuk.js?v=2612253"></script>
 <script src="data/stories.js?v=2612248"></script>
 <script src="data/story-links.js?v=2612245"></script>
 <script src="data/villages.js?v=2612247"></script>
@@ -361,7 +361,6 @@ const ava = p => p.avatar
   ? `<span class="ava" style="--pc:${p.color}"><img src="${p.avatar}" alt=""></span>`
   : `<span class="ava blank"></span>`;
 const ic = n => `<img class="ic" src="img/icons/${n}.webp" alt="" loading="lazy">`;
-const area = a => a.split(" ").slice(0, 3).join(" ");
 
 $("#tTitle").textContent = INFO.title;
 $("#tSub").textContent = INFO.subtitle;
@@ -635,13 +634,13 @@ const keepBtn = (tok, big) => { const on = mine.includes(tok); return `<button c
 /* 이야기장소 → 공공기관의 상세 소개 (data/story-links.js). 없으면 버튼도 없음 */
 const know = id => { const l = LINKS[id]; return l ? `<a class="know" href="${esc0(l.url)}" target="_blank" rel="noopener">${esc(l.label || "더 알아보기")} <small>${esc(l.org)}</small>${svg("M7 17L17 7M9 7h8v8", 11)}</a>` : ""; };
 /* 주소가 두 줄이 될 때 번지만 혼자 떨어지지 않게 앞 낱말과 묶음 */
-const addrLine = t => esc(t).replace(/\S+ \d[\d-]*$/, m => `<span class="nb">${m}</span>`);
+const addrLine = t => esc(t).replace(/\S+ \d[\d-]*(?= |$)/g, m => `<span class="nb">${m}</span>`);
 const storyCard = s => { const on = mine.includes(s.id); return `<div class="story"><span class="t"><b>${esc(s.name)}</b><small>${esc(s.desc)}</small>${know(s.id)}</span>${on ? `<button class="plus on" data-out="${s.id}" aria-label="${esc0(s.name)} 코스에서 빼기">${svg(D.check, 22)}</button>` : `<button class="plus" data-add="${s.id}" aria-label="${esc0(s.name)} 코스에 추가">${svg(D.plus, 22)}</button>`}</div>`; };
 const mapLinks = q => { q = encodeURIComponent(plain(q)); return `<a class="k" href="https://map.kakao.com/link/search/${q}" target="_blank" rel="noopener" aria-label="카카오맵 길찾기">카카오맵</a><a href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener" aria-label="네이버지도 길찾기">네이버지도</a>`; };
 const placeCard = (p, i, x, href) => `
   <li class="pitem">
     <button class="pitem-head" ${href}><span class="num" style="background:${p.color}">${x.no}</span>
-      <span class="t"><b>${esc(x.name)}</b>${x.address ? `<small>${addrLine(area(x.address))}</small>` : ""}</span>
+      <span class="t"><b>${esc(x.name)}</b>${x.address ? `<small>${addrLine(x.address)}</small>` : ""}</span>
       ${x.photos && x.photos.length ? `<img src="${imgPath(p.id, x.photos[0], true)}" alt="" loading="lazy">` : ""}</button>
     ${x.desc ? `<p>${esc(x.desc)}</p>` : ""}
     ${x.award ? `<div class="award">${ic("award-medal")}${esc(x.award)}</div>` : ""}
@@ -807,12 +806,12 @@ function placeView(p, i) {
     ${state.back ? `<button class="back" data-go="${state.back}"><i class="ar">‹</i> ${state.back === "share" ? "받은 코스" : state.back === "village" ? esc(villageOf(state.village).name) : "내 코스"}</button>` : `<button class="back" data-go="person"><i class="ar">‹</i> ${esc(p.name)}의 ${list.length}곳</button>`}
     ${x.photos && x.photos.length ? `<div class="gwrap"><div class="gallery">${x.photos.map((f, k) => `<button data-photo="${k}" aria-label="사진 크게 보기"><img src="${imgPath(p.id, f)}" alt="${esc(x.name)} 사진 ${k + 1}" ${k ? 'loading="lazy"' : ""} decoding="async"></button>`).join("")}</div>${x.photos.length > 1 ? `<button class="gnav prev" data-g="-1" aria-label="이전 사진" disabled><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15.5 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="gnav next" data-g="1" aria-label="다음 사진"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8.5 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="gcount">1 / ${x.photos.length}</span>` : ""}</div>` : ""}
     <div class="ptitle"><span class="num">${x.no}</span><h2>${esc(x.name)}</h2></div>
-    <div class="chips">${x.award ? `<span class="badge fill">${ic("award-medal")}${esc(x.award)}</span>` : ""}${x.sub ? `<span class="badge">${esc(x.sub)}</span>` : ""}${x.outside ? `<span class="badge warn">${ic("exterior-eye")}외관만 관람</span>` : ""}</div>
+    <div class="chips">${x.award ? `<span class="badge fill">${ic("award-medal")}${esc(x.award)}</span>` : ""}${x.sub ? `<span class="badge">${esc(x.sub)}</span>` : ""}</div>
     ${x.desc ? `<p>${esc(x.desc)}</p>` : ""}
-    ${x.tip ? `<div class="look"><b>${ic("magnifier")}눈여겨보기</b><ul>${x.tip.split("/").map(t => `<li>${esc(t.trim())}</li>`).join("")}</ul></div>` : ""}
+    ${x.tip ? `<div class="look"><b>${ic("magnifier")}눈여겨보기</b><ul>${x.tip.split("\n").map(t => `<li>${esc(t.trim())}</li>`).join("")}</ul></div>` : ""}
     <div class="addr">${x.address ? `${ic("address-pin")}<span>${esc(x.address)}</span>` : ""}<span class="go">${mapLinks(x.q || x.address)}</span></div>
     ${keepBtn(tokenOf(p.id, x.no), true)}
-    <div class="src"><span>${ic("camera")}<span>${x.source && x.source !== p.name && x.source !== "직접 촬영" ? `사진<i class="dot">·</i>${esc(x.source)}<span class="sep"></span>글` : x.source ? "사진/글" : "글"}<i class="dot">·</i>${esc(p.name)}</span></span></div>
+    <div class="src"><span>${ic("camera")}<span>${x.source && x.source !== p.name && !/^직접 ?촬영$/.test(x.source) ? `사진<i class="dot">·</i>${esc(x.source)}<span class="sep"></span>글` : x.source ? "사진/글" : "글"}<i class="dot">·</i>${esc(p.name)}</span></span></div>
     ${near.length ? `<p class="sec-t">${esc(vil)}의 동네 이야기</p>${near.map(storyCard).join("")}` : ""}
     <div class="pager"><button data-step="-1" ${i === 0 ? "disabled" : ""}><i class="ar">‹</i> 이전 장소</button><button class="next" data-step="1" ${i === list.length - 1 ? "disabled" : ""}>다음 장소 <i class="ar">›</i></button></div>
     <button class="tolist" data-go="person"><i class="ar">‹</i> 이전 목록으로</button></div>`;
