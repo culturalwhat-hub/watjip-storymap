@@ -336,13 +336,13 @@ html,body,.read,.read *{touch-action:manipulation}
 <script src="lib/leaflet.js?v=2612180333"></script>
 <script src="data/jeju-outline.js?v=2612180333"></script>
 <script src="data/people.js?v=2612250"></script>
-<script src="data/places-kimbyeongsu.js?v=2612249"></script>
-<script src="data/places-leeyonggyu.js?v=2612250"></script>
-<script src="data/places-janghanggwon.js?v=2612249"></script>
+<script src="data/places-kimbyeongsu.js?v=2612252"></script>
+<script src="data/places-leeyonggyu.js?v=2612252"></script>
+<script src="data/places-janghanggwon.js?v=2612252"></script>
 <script src="data/places-baekjisuk.js?v=2612249"></script>
-<script src="data/places-goseongeun.js?v=2612249"></script>
-<script src="data/places-baekseungheon.js?v=2612249"></script>
-<script src="data/places-kangmyeongsuk.js?v=2612249"></script>
+<script src="data/places-goseongeun.js?v=2612252"></script>
+<script src="data/places-baekseungheon.js?v=2612252"></script>
+<script src="data/places-kangmyeongsuk.js?v=2612252"></script>
 <script src="data/stories.js?v=2612248"></script>
 <script src="data/story-links.js?v=2612245"></script>
 <script src="data/villages.js?v=2612247"></script>
@@ -641,7 +641,7 @@ const mapLinks = q => { q = encodeURIComponent(plain(q)); return `<a class="k" h
 const placeCard = (p, i, x, href) => `
   <li class="pitem">
     <button class="pitem-head" ${href}><span class="num" style="background:${p.color}">${x.no}</span>
-      <span class="t"><b>${esc(x.name)}</b><small>${addrLine(area(x.address))}</small></span>
+      <span class="t"><b>${esc(x.name)}</b>${x.address ? `<small>${addrLine(area(x.address))}</small>` : ""}</span>
       ${x.photos && x.photos.length ? `<img src="${imgPath(p.id, x.photos[0], true)}" alt="" loading="lazy">` : ""}</button>
     ${x.desc ? `<p>${esc(x.desc)}</p>` : ""}
     ${x.award ? `<div class="award">${ic("award-medal")}${esc(x.award)}</div>` : ""}
@@ -695,7 +695,7 @@ function villageView(v) {
   const g = villageStops(v), all = [...g.places, ...g.stories], done = all.every(s => mine.includes(s.tok));
   const item = (s, k) => { const head = `<span class="num" style="background:${s.p ? s.p.color : STORY_COLOR}">${k + 1}</span><span class="t"><b>${esc(s.x.name)}</b><small>${s.p ? esc(s.p.name) + (s.p.theme ? " · " + esc(s.p.theme) : "") : STORY_BY}</small></span>`;
     return `<li class="cstop" data-stop="${s.tok}"><div class="cstop-t">${s.p ? `<button class="cstop-h" data-open="${s.tok}">${head}<i class="ar">›</i></button>` : `<div class="cstop-h">${head}</div>`}</div>
-      ${s.p ? "" : `<p class="d">${esc(s.x.desc)}</p>${know(s.tok)}`}<div class="cstop-f">${mapLinks(s.p ? s.x.address : s.x.q || s.x.address)}${keepBtn(s.tok)}</div></li>`; };
+      ${s.p ? "" : `<p class="d">${esc(s.x.desc)}</p>${know(s.tok)}`}<div class="cstop-f">${mapLinks(s.x.q || s.x.address)}${keepBtn(s.tok)}</div></li>`; };
   return `<div class="read"><button class="back" data-vback="${v.id}"><i class="ar">‹</i> 마을 목록</button>
     <p class="kicker">${esc(v.region)}${v.town !== v.region && v.town !== v.region + "시" ? " · " + esc(v.town) : ""}</p>
     <h2 style="font-size:26px;margin:4px 0 8px">${esc(v.name)}</h2>
@@ -711,7 +711,7 @@ function stopItem(s, k, n, edit) {
   return `<li class="cstop" data-stop="${s.tok}">
     <div class="cstop-t">${s.p ? `<button class="cstop-h" data-open="${s.tok}">${head}<i class="ar">›</i></button>` : `<div class="cstop-h">${head}</div>`}${edit ? `<button class="out" data-out="${s.tok}" aria-label="${esc0(plain(s.x.name))} 빼기">빼기</button>` : ""}</div>
     ${s.p ? "" : `<p class="d">${esc(s.x.desc)}</p>${know(s.tok)}`}
-    <div class="cstop-f">${mapLinks(s.p ? s.x.address : s.x.q || s.x.address)}${edit ? `<span class="sp"></span>
+    <div class="cstop-f">${mapLinks(s.x.q || s.x.address)}${edit ? `<span class="sp"></span>
       <button class="sq" data-move="-1" data-tok="${s.tok}" aria-label="${esc0(plain(s.x.name))} 위로" ${k === 0 ? "disabled" : ""}>${svg(D.up)}</button><button class="sq" data-move="1" data-tok="${s.tok}" aria-label="${esc0(plain(s.x.name))} 아래로" ${k === n - 1 ? "disabled" : ""}>${svg(D.down)}</button>` : ""}</div></li>`;
 }
 function mineView() {
@@ -807,10 +807,10 @@ function placeView(p, i) {
     ${state.back ? `<button class="back" data-go="${state.back}"><i class="ar">‹</i> ${state.back === "share" ? "받은 코스" : state.back === "village" ? esc(villageOf(state.village).name) : "내 코스"}</button>` : `<button class="back" data-go="person"><i class="ar">‹</i> ${esc(p.name)}의 ${list.length}곳</button>`}
     ${x.photos && x.photos.length ? `<div class="gwrap"><div class="gallery">${x.photos.map((f, k) => `<button data-photo="${k}" aria-label="사진 크게 보기"><img src="${imgPath(p.id, f)}" alt="${esc(x.name)} 사진 ${k + 1}" ${k ? 'loading="lazy"' : ""} decoding="async"></button>`).join("")}</div>${x.photos.length > 1 ? `<button class="gnav prev" data-g="-1" aria-label="이전 사진" disabled><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15.5 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="gnav next" data-g="1" aria-label="다음 사진"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8.5 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="gcount">1 / ${x.photos.length}</span>` : ""}</div>` : ""}
     <div class="ptitle"><span class="num">${x.no}</span><h2>${esc(x.name)}</h2></div>
-    <div class="chips">${x.award ? `<span class="badge fill">${ic("award-medal")}${esc(x.award)}</span>` : ""}${x.sub ? `<span class="badge">${esc(x.sub)}</span>` : ""}${x.outside ? `<span class="badge warn">${ic("exterior-eye")}외관만 관람</span>` : ""}${/우도|비양도|비양리/.test(x.address) ? `<span class="badge">${ic("ferry")}배 타고 가는 곳</span>` : ""}</div>
+    <div class="chips">${x.award ? `<span class="badge fill">${ic("award-medal")}${esc(x.award)}</span>` : ""}${x.sub ? `<span class="badge">${esc(x.sub)}</span>` : ""}${x.outside ? `<span class="badge warn">${ic("exterior-eye")}외관만 관람</span>` : ""}</div>
     ${x.desc ? `<p>${esc(x.desc)}</p>` : ""}
     ${x.tip ? `<div class="look"><b>${ic("magnifier")}눈여겨보기</b><ul>${x.tip.split("/").map(t => `<li>${esc(t.trim())}</li>`).join("")}</ul></div>` : ""}
-    <div class="addr">${ic("address-pin")}<span>${esc(x.address)}</span><span class="go">${mapLinks(x.address)}</span></div>
+    <div class="addr">${x.address ? `${ic("address-pin")}<span>${esc(x.address)}</span>` : ""}<span class="go">${mapLinks(x.q || x.address)}</span></div>
     ${keepBtn(tokenOf(p.id, x.no), true)}
     <div class="src"><span>${ic("camera")}<span>${x.source && x.source !== p.name && x.source !== "직접 촬영" ? `사진<i class="dot">·</i>${esc(x.source)}<span class="sep"></span>글` : x.source ? "사진/글" : "글"}<i class="dot">·</i>${esc(p.name)}</span></span></div>
     ${near.length ? `<p class="sec-t">${esc(vil)}의 동네 이야기</p>${near.map(storyCard).join("")}` : ""}
