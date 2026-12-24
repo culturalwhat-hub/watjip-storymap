@@ -10,13 +10,14 @@
 <link rel="stylesheet" href="lib/leaflet.css?v=2612180333">
 <style>
 /* 나눔스퀘어 (자주 쓰는 한글 2,350자만 남긴 가벼운 파일, 없는 글자는 기기 글꼴로) */
+@font-face{font-family:"HanjaW";font-display:swap;unicode-range:U+4EE4,U+758F,U+958B;src:url(fonts/hanja-sub.woff2) format("woff2")}
 @font-face{font-family:"NanumSquareW";font-weight:400;font-display:swap;ascent-override:88%;descent-override:22%;line-gap-override:0%;src:url(fonts/NanumSquareR-sub.woff2?v=2612180333) format("woff2")}
 @font-face{font-family:"NanumSquareW";font-weight:700 900;font-display:swap;ascent-override:88%;descent-override:22%;line-gap-override:0%;src:url(fonts/NanumSquareEB-sub.woff2?v=2612180333) format("woff2")}
 :root{
   --ink:#3A2010; --ink2:#6B5040; --paper:#FBF6EA; --sand:#F5EEE0; --line:#E4D8C2;
   --sea:#A9D3E3; --land:#EDE38C; --orange:#FF5F05;
   --c:#3A7D44; --panel-w:clamp(420px,40vw,620px); --top-h:56px;
-  --sans:"NanumSquareW","NanumSquare","나눔스퀘어","Noto Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --sans:"NanumSquareW","HanjaW","NanumSquare","나눔스퀘어","Noto Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --serif:var(--sans);
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -147,6 +148,8 @@ p{font-size:17px;line-height:1.85}
 .essay-v section{margin-top:26px}
 .essay-v h3{font-size:19.5px;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid var(--c)}
 .essay-v p+p{margin-top:14px}
+.essay-v p.gap{margin-top:30px}
+.essay-v h3 small{display:block;font-size:13px;font-weight:700;color:var(--c)}
 .parts{display:grid;gap:8px}
 .parts dt{font-weight:800;font-size:15.5px;margin-top:6px;color:var(--c)}
 .parts dd{font-size:16px;line-height:1.75}
@@ -331,9 +334,9 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
 
 <script src="lib/leaflet.js?v=2612180333"></script>
 <script src="data/jeju-outline.js?v=2612180333"></script>
-<script src="data/people.js?v=2612249"></script>
+<script src="data/people.js?v=2612250"></script>
 <script src="data/places-kimbyeongsu.js?v=2612249"></script>
-<script src="data/places-leeyonggyu.js?v=2612249"></script>
+<script src="data/places-leeyonggyu.js?v=2612250"></script>
 <script src="data/places-janghanggwon.js?v=2612249"></script>
 <script src="data/places-baekjisuk.js?v=2612249"></script>
 <script src="data/places-goseongeun.js?v=2612249"></script>
@@ -385,7 +388,7 @@ const state = { view: "home", person: null, place: null, course: null, back: nul
 /* ── 내 코스: 로그인 없이 이 기기에만 저장 ──
    항목 = 짧은 표시. 건축가 장소는 사람 표시+번호(kb13), 이야기장소는 s번호(s5). 공유 링크에도 같은 표시를 씀 */
 const STORIES = window.STORIES || [], CODE = window.PERSON_CODE || {}, VILLAGE = window.PLACE_VILLAGE || {};
-const LINKS = window.STORY_LINKS || {}, STORY_COLOR = (PEOPLE.find(p => p.villages) || {}).color || "#3D7EF5"; /* 이야기장소는 문주현 색 */
+const LINKS = window.STORY_LINKS || {}, STORY_COLOR = (PEOPLE.find(p => p.villages) || {}).color || "#3D7EF5", STORY_BY = (PEOPLE.find(p => p.villages) || {}).name || ""; /* 이야기장소(화면 이름 '동네 이야기')는 문주현 색·이름 */
 const KEY = "watjip-arch-mine", OPT_KEY = "watjip-arch-opt", HOME_ORIGIN = new URL(window.SHARE_URL).origin;
 const tokenOf = (pid, no) => CODE[pid] + no;
 function stopOf(tok) {
@@ -682,11 +685,11 @@ function villageList(p) {
     ${tipsBox(p)}
     <nav class="jump" aria-label="지역 고르기">${window.VILLAGES.map((r, k) => `<button data-jump="${k}">${esc(r.region)}</button>`).join("")}</nav>
     ${window.VILLAGES.map((r, k) => `<section class="region" data-region="${k}"><h3>${esc(r.region)}</h3><p>${esc(r.note)}</p>
-      <ol class="vlist">${r.list.map(v => { const g = villageStops(v); return `<li><button data-village="${v.id}"><span><b>${esc(v.name)}</b><small>건축가의 장소 ${g.places.length}곳${g.stories.length ? ` · 이야기장소 ${g.stories.length}곳` : ""}</small></span><i class="ar">›</i></button></li>`; }).join("")}</ol></section>`).join("")}`;
+      <ol class="vlist">${r.list.map(v => { const g = villageStops(v); return `<li><button data-village="${v.id}"><span><b>${esc(v.name)}</b><small>건축가의 장소 ${g.places.length}곳${g.stories.length ? ` · 동네 이야기 ${g.stories.length}곳` : ""}</small></span><i class="ar">›</i></button></li>`; }).join("")}</ol></section>`).join("")}`;
 }
 function villageView(v) {
   const g = villageStops(v), all = [...g.places, ...g.stories], done = all.every(s => mine.includes(s.tok));
-  const item = (s, k) => { const head = `<span class="num" style="background:${s.p ? s.p.color : STORY_COLOR}">${k + 1}</span><span class="t"><b>${esc(s.x.name)}</b><small>${s.p ? esc(s.p.name) + (s.p.theme ? " · " + esc(s.p.theme) : "") : "이야기장소"}</small></span>`;
+  const item = (s, k) => { const head = `<span class="num" style="background:${s.p ? s.p.color : STORY_COLOR}">${k + 1}</span><span class="t"><b>${esc(s.x.name)}</b><small>${s.p ? esc(s.p.name) + (s.p.theme ? " · " + esc(s.p.theme) : "") : STORY_BY}</small></span>`;
     return `<li class="cstop" data-stop="${s.tok}"><div class="cstop-t">${s.p ? `<button class="cstop-h" data-open="${s.tok}">${head}<i class="ar">›</i></button>` : `<div class="cstop-h">${head}</div>`}</div>
       ${s.p ? "" : `<p class="d">${esc(s.x.desc)}</p>${know(s.tok)}`}<div class="cstop-f">${mapLinks(s.p ? s.x.address : s.x.q || s.x.address)}${keepBtn(s.tok)}</div></li>`; };
   return `<div class="read"><button class="back" data-vback="${v.id}"><i class="ar">‹</i> 마을 목록</button>
@@ -695,12 +698,12 @@ function villageView(v) {
     <p>${esc(v.desc)}</p>${v.src ? `<p class="note" style="margin-top:6px">출처 · ${esc(v.src)}</p>` : ""}
     <div class="cbtns"><button class="btn pri" ${done ? 'data-go="mine"' : `data-addv="${v.id}"`}>${done ? "내 코스 보기" : "이 마을을 내 코스에 담기"}</button></div>
     <p class="sec-t">건축가의 장소 ${g.places.length}곳</p><ol class="cstops">${g.places.map(item).join("")}</ol>
-    ${g.stories.length ? `<p class="sec-t">이야기장소 ${g.stories.length}곳</p><ol class="cstops">${g.stories.map((s, k) => item(s, g.places.length + k)).join("")}</ol>` : ""}</div>`;
+    ${g.stories.length ? `<p class="sec-t">동네 이야기 ${g.stories.length}곳</p><ol class="cstops">${g.stories.map((s, k) => item(s, g.places.length + k)).join("")}</ol>` : ""}</div>`;
 }
 /* 내 코스(고치기 가능) · 받은 코스(보기만) */
 function stopItem(s, k, n, edit) {
   const c = s.p ? s.p.color : STORY_COLOR;
-  const head = `<span class="num" style="background:${c}">${k + 1}</span><span class="t"><b>${esc(s.x.name)}</b><small>${n > 1 && k === 0 ? "<em>출발</em> · " : n > 1 && k === n - 1 ? "<em>도착</em> · " : ""}${esc(s.village)} · ${s.p ? esc(s.p.name) : "이야기장소"}</small></span>`;
+  const head = `<span class="num" style="background:${c}">${k + 1}</span><span class="t"><b>${esc(s.x.name)}</b><small>${n > 1 && k === 0 ? "<em>출발</em> · " : n > 1 && k === n - 1 ? "<em>도착</em> · " : ""}${esc(s.village)} · ${s.p ? esc(s.p.name) : STORY_BY}</small></span>`;
   return `<li class="cstop" data-stop="${s.tok}">
     <div class="cstop-t">${s.p ? `<button class="cstop-h" data-open="${s.tok}">${head}<i class="ar">›</i></button>` : `<div class="cstop-h">${head}</div>`}${edit ? `<button class="out" data-out="${s.tok}" aria-label="${esc0(plain(s.x.name))} 빼기">빼기</button>` : ""}</div>
     ${s.p ? "" : `<p class="d">${esc(s.x.desc)}</p>${know(s.tok)}`}
@@ -712,7 +715,7 @@ function mineView() {
   if (!st.length) return `<div class="read">${top}<p class="lead">아직 담은 장소가 없어요.</p>
     <ol class="steps" style="margin-top:14px"><li><div><b>마음 가는 장소 담기</b><span>장소마다 있는 '담기'를 누르세요.</span></div></li><li><div><b>코스 보기</b><span>담은 장소를 가까운 순으로 이어 드려요. 순서는 바꿀 수 있어요.</span></div></li><li><div><b>함께 걷기</b><span>링크를 보내 다른 사람과 나누세요.</span></div></li></ol>
     <button class="btn pri" style="margin-top:18px" data-go="home">장소 고르러 가기</button></div>`;
-  const pickList = (l, key, label) => `<ol class="picks" style="margin-top:14px">${l.map(s => `<li><button data-${key}="${s.tok}"><span class="t"><b>${esc(s.x.name)}</b><small>${esc(s.village)} · ${s.p ? esc(s.p.name) : "이야기장소"}</small></span><i>${label}</i></button></li>`).join("")}</ol>`;
+  const pickList = (l, key, label) => `<ol class="picks" style="margin-top:14px">${l.map(s => `<li><button data-${key}="${s.tok}"><span class="t"><b>${esc(s.x.name)}</b><small>${esc(s.village)} · ${s.p ? esc(s.p.name) : STORY_BY}</small></span><i>${label}</i></button></li>`).join("")}</ol>`;
   if (picking && startTok && st.length > 2) return `<div class="read"><button class="back" data-pick="1"><i class="ar">‹</i> 출발 장소 다시 고르기</button>
     <h2 style="font-size:26px;margin:10px 0 8px">어디서 끝낼까요?</h2>
     <p class="lead">출발은 ${esc(stopOf(startTok).x.name)}. 그 사이는 가까운 순으로 이어 드려요.</p>
@@ -730,7 +733,7 @@ function mineView() {
     <p class="sec-t">걷는 순서</p>
     ${st.length > 2 ? opt.manual ? `<p class="lead">직접 바꾼 순서예요.</p><div class="cbtns" style="margin:8px 0 12px"><button class="btn" data-near="1">가까운 순으로 다시 잇기</button></div>` : `<p class="lead" style="margin-bottom:12px">가까운 순으로 이었어요. 화살표로 바꿀 수 있어요.</p>` : ""}
     <ol class="cstops">${st.map((s, k) => stopItem(s, k, st.length, true)).join("")}</ol>
-    ${vil.length ? `<p class="sec-t">이 마을에서 함께 볼 이야기장소</p>
+    ${vil.length ? `<p class="sec-t">이 마을에서 함께 볼 동네 이야기</p>
     ${vil.map(([v, l]) => `<section class="vil"><h3>${esc(v)}</h3>${l.map(storyCard).join("")}</section>`).join("")}` : ""}
     <div class="cbtns" style="margin-top:28px"><button class="btn quiet" data-clear="1">모두 비우기</button></div></div>`;
 }
@@ -786,10 +789,10 @@ function essayView(p) {
     <button class="back" data-go="person"><i class="ar">‹</i> ${esc(p.name)}</button>
     <p class="kicker">${esc(p.name)} · 더 읽기</p>
     <h2 style="font-size:26px;margin:4px 0 6px">${esc(e.title)}</h2>
-    ${e.sections.map(s => `<section><h3>${esc(s.h)}</h3>
-      ${(s.p || []).map(t => `<p>${esc(t)}</p>`).join("")}
+    ${e.sections.map(s => `<section>${s.h ? `<h3>${esc(s.h)}${s.sub ? `<small>${esc(s.sub)}</small>` : ""}</h3>` : ""}
+      ${(s.p || []).map((t, k, a) => t ? `<p${k && !a[k - 1] ? ' class="gap"' : ""}>${esc(t)}</p>` : "").join("")}
       ${s.parts ? `<dl class="parts">${s.parts.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl>` : ""}
-      ${s.img ? `<figure><img src="${imgPath(p.id, s.img)}" alt="${esc(s.cap || "")}" loading="lazy"><figcaption>${esc(s.cap || "")}</figcaption></figure>` : ""}
+      ${s.img ? `<figure><img src="${imgPath(p.id, s.img)}" alt="${esc(s.cap || "")}" loading="lazy">${s.cap ? `<figcaption>${esc(s.cap)}</figcaption>` : ""}</figure>` : ""}
     </section>`).join("")}
     <button class="btn" style="margin-top:22px" data-go="person">장소 ${listOf(p).length}곳 보러 가기</button>
     ${foot()}</div>`;
@@ -806,7 +809,7 @@ function placeView(p, i) {
     <div class="addr">${ic("address-pin")}<span>${esc(x.address)}</span><span class="go">${mapLinks(x.address)}</span></div>
     ${keepBtn(tokenOf(p.id, x.no), true)}
     <div class="src"><span>${ic("camera")}<span>${x.source && x.source !== p.name && x.source !== "직접 촬영" ? `사진<i class="dot">·</i>${esc(x.source)}<span class="sep"></span>글` : x.source ? "사진/글" : "글"}<i class="dot">·</i>${esc(p.name)}</span></span></div>
-    ${near.length ? `<p class="sec-t">${esc(vil)}의 이야기장소</p>${near.map(storyCard).join("")}` : ""}
+    ${near.length ? `<p class="sec-t">${esc(vil)}의 동네 이야기</p>${near.map(storyCard).join("")}` : ""}
     <div class="pager"><button data-step="-1" ${i === 0 ? "disabled" : ""}><i class="ar">‹</i> 이전 장소</button><button class="next" data-step="1" ${i === list.length - 1 ? "disabled" : ""}>다음 장소 <i class="ar">›</i></button></div>
     <button class="tolist" data-go="person"><i class="ar">‹</i> 이전 목록으로</button></div>`;
 }
@@ -815,7 +818,7 @@ function placeView(p, i) {
 function loadEssay(id) {
   if (document.getElementById("essay-" + id)) return;
   const s = document.createElement("script");
-  s.id = "essay-" + id; s.src = "data/essay-" + id + ".js?v=2612210115";
+  s.id = "essay-" + id; s.src = "data/essay-" + id + ".js?v=2612250";
   s.onload = () => { if (state.view === "essay") render(); };
   document.head.appendChild(s);
 }
