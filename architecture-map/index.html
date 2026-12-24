@@ -10,14 +10,13 @@
 <link rel="stylesheet" href="lib/leaflet.css?v=2612180333">
 <style>
 /* 나눔스퀘어 (자주 쓰는 한글 2,350자만 남긴 가벼운 파일, 없는 글자는 기기 글꼴로) */
-@font-face{font-family:"HanjaW";font-display:swap;unicode-range:U+4EE4,U+758F,U+958B;src:url(fonts/hanja-sub.woff2) format("woff2")}
 @font-face{font-family:"NanumSquareW";font-weight:400;font-display:swap;ascent-override:88%;descent-override:22%;line-gap-override:0%;src:url(fonts/NanumSquareR-sub.woff2?v=2612180333) format("woff2")}
 @font-face{font-family:"NanumSquareW";font-weight:700 900;font-display:swap;ascent-override:88%;descent-override:22%;line-gap-override:0%;src:url(fonts/NanumSquareEB-sub.woff2?v=2612180333) format("woff2")}
 :root{
   --ink:#3A2010; --ink2:#6B5040; --paper:#FBF6EA; --sand:#F5EEE0; --line:#E4D8C2;
   --sea:#A9D3E3; --land:#EDE38C; --orange:#FF5F05;
   --c:#3A7D44; --panel-w:clamp(420px,40vw,620px); --top-h:56px;
-  --sans:"NanumSquareW","HanjaW","NanumSquare","나눔스퀘어","Noto Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --sans:"NanumSquareW","NanumSquare","나눔스퀘어","Noto Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --serif:var(--sans);
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -818,7 +817,7 @@ function placeView(p, i) {
 function loadEssay(id) {
   if (document.getElementById("essay-" + id)) return;
   const s = document.createElement("script");
-  s.id = "essay-" + id; s.src = "data/essay-" + id + ".js?v=2612250";
+  s.id = "essay-" + id; s.src = "data/essay-" + id + ".js?v=2612251";
   s.onload = () => { if (state.view === "essay") render(); };
   document.head.appendChild(s);
 }
