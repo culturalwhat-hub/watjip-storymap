@@ -119,7 +119,7 @@ window.PEOPLE = [
       "⟦사람이 사는 집은 외관만 관람⟧"
     ],
     places: "kangmyeongsuk" },
-  { id: "munjuhyeon", status: "open", color: "#3D7EF5", avatar: "img/people/munjuhyeon.webp", name: "문주현", org: "문화기획자", intro: "",
+  { id: "munjuhyeon", status: "open", color: "#3D7EF5", avatar: "img/people/munjuhyeon.webp", name: "문주현", org: "건축을 전공하고, 제주의 장소와 이야기를 콘텐츠로 풀어내는 문화기획자", intro: "",
     theme: "건축 따라 동네탐험",
     summary: "건축가들이 발견한 장소 사이에서 만나는 제주의 동네와 이야기.",
     villages: true /* 마을 글은 data/villages.js */ }

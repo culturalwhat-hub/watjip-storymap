@@ -135,7 +135,7 @@ p{font-size:17px;line-height:1.85}
 .who{display:flex;gap:14px;align-items:center}
 .who .ava{width:86px;height:86px}
 .who h2{font-size:25px}
-.who small{display:block;font-size:14px;color:var(--ink2);margin-top:2px}
+.who small{line-height:1.5;display:block;font-size:14px;color:var(--ink2);margin-top:2px}
 .who .intro{font-size:15px;line-height:1.55;margin-top:4px}
 .theme{margin:22px 0 4px;padding-top:20px;border-top:3px solid var(--c)}
 .theme h3{font-size:25px;margin:0 0 8px}
@@ -333,7 +333,7 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
 
 <script src="lib/leaflet.js?v=2612180333"></script>
 <script src="data/jeju-outline.js?v=2612180333"></script>
-<script src="data/people.js?v=2612242"></script>
+<script src="data/people.js?v=2612243"></script>
 <script src="data/places-kimbyeongsu.js?v=2612180333"></script>
 <script src="data/places-leeyonggyu.js?v=2612180333"></script>
 <script src="data/places-janghanggwon.js?v=2612210140"></script>
@@ -343,7 +343,7 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
 <script src="data/places-kangmyeongsuk.js?v=2612221000"></script>
 <script src="data/stories.js?v=2612235"></script>
 <script src="data/story-links.js?v=2612234"></script>
-<script src="data/villages.js?v=2612234"></script>
+<script src="data/villages.js?v=2612241"></script>
 <script>
 /* 건축해설지도 — 화면 코드. 사람·장소·소개·코스 글은 data/ 폴더에서만 고칩니다. */
 (function(){
@@ -693,7 +693,7 @@ function villageView(v) {
   return `<div class="read"><button class="back" data-vback="${v.id}"><i class="ar">‹</i> 마을 목록</button>
     <p class="kicker">${esc(v.region)}${v.town !== v.region && v.town !== v.region + "시" ? " · " + esc(v.town) : ""}</p>
     <h2 style="font-size:26px;margin:4px 0 8px">${esc(v.name)}</h2>
-    <p>${esc(v.desc)}</p><p class="note" style="margin-top:6px">출처 · ${esc(v.src)}</p>
+    <p>${esc(v.desc)}</p>${v.src ? `<p class="note" style="margin-top:6px">출처 · ${esc(v.src)}</p>` : ""}
     <div class="cbtns"><button class="btn pri" ${done ? 'data-go="mine"' : `data-addv="${v.id}"`}>${done ? "내 코스 보기" : "이 마을을 내 코스에 담기"}</button></div>
     <p class="sec-t">건축가의 장소 ${g.places.length}곳</p><ol class="cstops">${g.places.map(item).join("")}</ol>
     ${g.stories.length ? `<p class="sec-t">이야기장소 ${g.stories.length}곳</p><ol class="cstops">${g.stories.map((s, k) => item(s, g.places.length + k)).join("")}</ol>` : ""}</div>`;
