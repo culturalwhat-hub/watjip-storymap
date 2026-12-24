@@ -199,9 +199,11 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
 .essaylink{grid-template-columns:auto 1fr auto!important}
 .essaylink small,.essaylink b{grid-column:2!important}
 .essaylink span{grid-column:3!important}
-.pitem-head small .ic{width:auto;object-fit:contain;border:0;border-radius:0;background:none;height:15px;vertical-align:-3px;margin-right:2px}
-.pitem-head small:has(.ic){display:flex;align-items:center;gap:2px}
-.pitem-head small:has(.ic) .ic{vertical-align:0;margin:0}
+.pitem .award{display:flex;justify-content:flex-end;align-items:center;gap:4px;padding:6px 16px 0;font-size:13.5px;font-weight:700;color:var(--ink2)}
+.pitem .award .ic{height:17px;width:auto}
+.nb{white-space:nowrap}
+/* 두 번 빠르게 누를 때 화면이 저절로 커지지 않게 (두 손가락 확대는 그대로) */
+html,body,.read,.read *{touch-action:manipulation}
 .look li{font-size:16px;line-height:1.7;margin-left:18px}
 .addr{font-size:15px;color:var(--ink2);margin:14px 0;align-items:center!important}
 .addr>span:not(.go){flex:1;min-width:0}
@@ -229,7 +231,7 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
   .tbtn{padding:0 9px;font-size:13px}
 }
 .pitem-foot{display:flex;align-items:center;gap:10px;margin:10px 16px 6px;border-top:1.5px dashed var(--line);padding-top:6px}
-.pitem .pitem-foot .more{flex:1;width:auto;margin:0;border-top:0}
+.pitem .pitem-foot .more{flex:1;text-align:left;width:auto;margin:0;border-top:0}
 .keep{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:0 15px;border-radius:22px;border:2px solid var(--ink);background:#fff;font-weight:700;font-size:14.5px;white-space:nowrap}
 .keep.on{background:var(--ink);color:#fff}
 .keep.big{width:100%;min-height:52px;border-radius:26px;font-size:16px;margin:4px 0 14px;background:var(--orange);color:#fff}
@@ -632,14 +634,17 @@ const keepIn = (on, big) => on ? svg(D.check) + (big ? "내 코스에 담았어�
 const keepBtn = (tok, big) => { const on = mine.includes(tok); return `<button class="keep${big ? " big" : ""}${on ? " on" : ""}" data-keep="${tok}" aria-pressed="${on}">${keepIn(on, big)}</button>`; };
 /* 이야기장소 → 공공기관의 상세 소개 (data/story-links.js). 없으면 버튼도 없음 */
 const know = id => { const l = LINKS[id]; return l ? `<a class="know" href="${esc0(l.url)}" target="_blank" rel="noopener">${esc(l.label || "더 알아보기")} <small>${esc(l.org)}</small>${svg("M7 17L17 7M9 7h8v8", 11)}</a>` : ""; };
+/* 주소가 두 줄이 될 때 번지만 혼자 떨어지지 않게 앞 낱말과 묶음 */
+const addrLine = t => esc(t).replace(/\S+ \d[\d-]*$/, m => `<span class="nb">${m}</span>`);
 const storyCard = s => { const on = mine.includes(s.id); return `<div class="story"><span class="t"><b>${esc(s.name)}</b><small>${esc(s.desc)}</small>${know(s.id)}</span>${on ? `<button class="plus on" data-out="${s.id}" aria-label="${esc0(s.name)} 코스에서 빼기">${svg(D.check, 22)}</button>` : `<button class="plus" data-add="${s.id}" aria-label="${esc0(s.name)} 코스에 추가">${svg(D.plus, 22)}</button>`}</div>`; };
 const mapLinks = q => { q = encodeURIComponent(plain(q)); return `<a class="k" href="https://map.kakao.com/link/search/${q}" target="_blank" rel="noopener" aria-label="카카오맵 길찾기">카카오맵</a><a href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener" aria-label="네이버지도 길찾기">네이버지도</a>`; };
 const placeCard = (p, i, x, href) => `
   <li class="pitem">
     <button class="pitem-head" ${href}><span class="num" style="background:${p.color}">${x.no}</span>
-      <span class="t"><b>${esc(x.name)}</b><small>${x.award ? ic("award-medal") + esc(x.award) + " · " : ""}${esc(area(x.address))}</small></span>
+      <span class="t"><b>${esc(x.name)}</b><small>${addrLine(area(x.address))}</small></span>
       ${x.photos && x.photos.length ? `<img src="${imgPath(p.id, x.photos[0], true)}" alt="" loading="lazy">` : ""}</button>
     ${x.desc ? `<p>${esc(x.desc)}</p>` : ""}
+    ${x.award ? `<div class="award">${ic("award-medal")}${esc(x.award)}</div>` : ""}
     <div class="pitem-foot"><button class="more" ${href}><span>${x.photos && x.photos.length ? "사진 · " : ""}${x.tip ? "눈여겨볼 점 · " : ""}길찾기 <i class="ar">›</i></span></button>${keepBtn(tokenOf(p.id, x.no))}</div>
   </li>`;
 function personView(p) {
