@@ -335,7 +335,7 @@ html,body,.read,.read *{touch-action:manipulation}
 
 <script src="lib/leaflet.js?v=2612180333"></script>
 <script src="data/jeju-outline.js?v=2612180333"></script>
-<script src="data/people.js?v=2612253"></script>
+<script src="data/people.js?v=2612255"></script>
 <script src="data/places-kimbyeongsu.js?v=2612254"></script>
 <script src="data/places-leeyonggyu.js?v=2612253"></script>
 <script src="data/places-janghanggwon.js?v=2612253"></script>
@@ -681,7 +681,7 @@ function courseView(c) {
     <ol class="plist">${st.map(s => placeCard(s.p, s.i, s.x, `data-pp="${s.p.id}" data-i="${s.i}"`)).join("")}</ol>
     ${foot()}</div>`;
 }
-const tipsBox = p => p.tips && p.tips.length ? `<p class="sec-t">${ic("lightbulb")}둘러보기 팁</p><ul class="dots">${p.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : "";
+const tipsBox = p => p.tips && p.tips.length ? `<p class="sec-t">${ic("lightbulb")}둘러보기 팁</p><ul class="dots">${p.tips.map(t => `<li>${esc(t).replace(/\n/g, "<br>")}</li>`).join("")}</ul>` : "";
 function villageList(p) {
   return `<section class="theme"><h3>${esc(p.theme)}</h3><p class="lead">${esc(p.summary)}</p>
     <div class="essay">${String(p.detail || "").split(/\n\n+/).map(t => `<p style="margin-bottom:14px">${esc(t)}</p>`).join("")}</div></section>
