@@ -333,7 +333,7 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
 
 <script src="lib/leaflet.js?v=2612180333"></script>
 <script src="data/jeju-outline.js?v=2612180333"></script>
-<script src="data/people.js?v=2612244"></script>
+<script src="data/people.js?v=2612245"></script>
 <script src="data/places-kimbyeongsu.js?v=2612180333"></script>
 <script src="data/places-leeyonggyu.js?v=2612180333"></script>
 <script src="data/places-janghanggwon.js?v=2612210140"></script>
@@ -681,7 +681,8 @@ function courseView(c) {
 }
 const tipsBox = p => p.tips && p.tips.length ? `<p class="sec-t">${ic("lightbulb")}둘러보기 팁</p><ul class="dots">${p.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : "";
 function villageList(p) {
-  return `<section class="theme"><h3>${esc(p.theme)}</h3><p class="lead">${esc(p.summary)}</p></section>
+  return `<section class="theme"><h3>${esc(p.theme)}</h3><p class="lead">${esc(p.summary)}</p>
+    <div class="essay">${String(p.detail || "").split(/\n\n+/).map(t => `<p style="margin-bottom:14px">${esc(t)}</p>`).join("")}</div></section>
     ${tipsBox(p)}
     <nav class="jump" aria-label="지역 고르기">${window.VILLAGES.map((r, k) => `<button data-jump="${k}">${esc(r.region)}</button>`).join("")}</nav>
     ${window.VILLAGES.map((r, k) => `<section class="region" data-region="${k}"><h3>${esc(r.region)}</h3><p>${esc(r.note)}</p>
