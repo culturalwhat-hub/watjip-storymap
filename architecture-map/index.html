@@ -72,7 +72,6 @@ img{display:block;max-width:100%}
 .pbtn.on .ava{box-shadow:0 0 0 2px var(--paper),0 0 0 4.5px var(--pc)}
 .pbtn.on{color:var(--ink);font-weight:700}
 .pbtn .nm{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:clip;letter-spacing:-.3px}
-.all .ava{background:var(--paper);display:grid;place-items:center;font-weight:700;font-size:clamp(10px,3vw,13px);color:var(--ink)}
 .view{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:18px 20px calc(96px + env(safe-area-inset-bottom))}
 .read{max-width:640px;margin:0 auto}
 /* 글을 읽을 땐 사람 줄을 접어 읽는 칸을 넓힘 */
@@ -80,6 +79,12 @@ img{display:block;max-width:100%}
 
 .mapbtn{position:fixed;z-index:1050;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));height:48px;padding:0 22px;border-radius:24px;border:2px solid var(--ink);background:var(--ink);color:#fff;font-weight:700;font-size:15px;box-shadow:0 4px 14px rgba(58,32,16,.25);display:none;white-space:nowrap}
 .mapbtn.show{display:block}
+@media (max-width:899px){
+  .people{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 4px;width:100%;padding:6px max(16px,calc(50% - 190px)) 10px}
+  .pbtn{gap:6px;font-size:13px}
+  .pbtn .ava{width:56px;border-width:2.5px}
+  .mapbtn.side{left:auto;right:16px;transform:none;bottom:calc(8px + env(safe-area-inset-bottom));height:46px}
+}
 
 @media (min-width:900px){
   .panel{top:calc(var(--top-h) + env(safe-area-inset-top));bottom:0;left:0;right:auto;width:var(--panel-w);height:auto!important;border-top:0;border-right:2px solid var(--ink);border-radius:0;box-shadow:none}
@@ -123,6 +128,14 @@ p{font-size:17px;line-height:1.85}
 .steps li::before{counter-increment:s;content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--orange);color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px}
 .steps b{display:block;font-size:15.5px}
 .steps span{font-size:15px;line-height:1.6;color:var(--ink2)}
+.how h1{font-size:25px;margin-bottom:14px}
+.how .steps li{padding:10px 14px}
+.how .steps b{margin-bottom:2px}
+.how .steps span{display:block;line-height:1.5;text-wrap:balance}
+.how-n{list-style:none;margin:18px 2px;font-size:15px;line-height:1.6;color:var(--ink2)}
+.how-n li{position:relative;padding-left:14px;text-wrap:pretty}
+.how-n li+li{margin-top:6px}
+.how-n li::before{content:"-";position:absolute;left:0}
 .plist-mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px;text-align:center}
 .plist-mini button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:500}
 .plist-mini .ava{width:58px;height:58px}
@@ -313,6 +326,7 @@ html,body,.read,.read *{touch-action:manipulation}
     <span style="min-width:0"><b id="tTitle"></b><small id="tSub"></small></span>
   </button>
   <button class="tbtn" id="aboutBtn"><img class="ic" src="img/icons/folded-map.webp" alt="">소개</button>
+  <button class="tbtn" id="howBtn">사용법</button>
   <button class="tbtn mine" id="mineBtn">내 코스<span class="cnt" id="mineCnt"></span></button>
 </header>
 
@@ -434,7 +448,7 @@ if (embedded) {
   addEventListener("message", e => {
     if (e.source !== parent || e.origin !== HOME_ORIGIN || !e.data || e.data.type !== "watjip-arch-mine") return;
     const got = cleanTokens(e.data.items); if (mine.length || !got.length) return;
-    mine = got; opt = unpackOpt(e.data.items); saveMine(); if (state.view !== "home" && state.view !== "about") render(true);
+    mine = got; opt = unpackOpt(e.data.items); saveMine(); if (state.view !== "home" && state.view !== "about" && state.view !== "how") render(true);
   });
   try { parent.postMessage({ type: "watjip-arch-load" }, HOME_ORIGIN); } catch (e) {}
 }
@@ -545,15 +559,15 @@ function drawMine(toks, line = true) {
 }
 
 /* ── 휴대폰 글 창 높이 ── */
-const SHEET = { peek: () => 150, half: () => Math.round(innerHeight * .5), full: () => innerHeight - 56 - 12 };
+const SHEET = { peek: () => Math.min(259, SHEET.half()), half: () => Math.round(innerHeight * .5), full: () => innerHeight - 56 - 12 };
 let sheet = "half", sheetH = 0;
 function setSheet(s) {
   sheet = s; sheetH = SHEET[s]();
   $("#panel").style.setProperty("--sheet-h", sheetH + "px");
   $("#panel").classList.toggle("reading", s === "full" && state.view !== "home");
   const mb = $("#mapBtn");
-  mb.classList.toggle("show", !isPC() && state.view !== "home" && state.view !== "about");
-  mb.textContent = s === "full" ? "지도 보기" : "글 읽기";
+  mb.classList.toggle("show", !isPC() && state.view !== "home" && state.view !== "about" && state.view !== "how");
+  mb.textContent = s === "full" ? "지도 보기" : "글 읽기"; mb.classList.toggle("side", s === "peek");
 }
 $("#mapBtn").onclick = () => { setSheet(sheet === "full" ? "peek" : "full"); setTimeout(focusMap, 300); };
 (function dragSheet() {
@@ -598,9 +612,8 @@ function focusMap(animate = true) {
 
 function renderPeople() {
   $("#people").innerHTML =
-    `<button class="pbtn all ${state.view === "home" || state.view === "about" ? "on" : ""}" style="--pc:#3A2010" data-p=""><span class="ava">전체</span></button>` +
     PEOPLE.map(p => `<button class="pbtn ${state.person === p.id ? "on" : ""}" style="--pc:${p.color}" data-p="${p.id}">${ava(p)}<span class="nm">${esc(p.name)}</span></button>`).join("");
-  $("#people").querySelectorAll("button").forEach(b => b.onclick = () => b.dataset.p ? go("person", b.dataset.p) : go("home"));
+  $("#people").querySelectorAll("button").forEach(b => b.onclick = () => state.view === "person" && b.dataset.p === state.person ? go("home") : go("person", b.dataset.p));
   const on = $("#people .on"); on && on.scrollIntoView({ inline: "nearest", block: "nearest" });
 }
 
@@ -626,6 +639,21 @@ function aboutView() {
     <p class="sec-t">참여한 사람들</p>
     <div class="plist-mini">${PEOPLE.map(p => `<button data-p="${p.id}">${ava(p)}<span>${esc(p.name)}</span></button>`).join("")}</div>
     ${ABOUT.manners && ABOUT.manners.length ? `<p class="sec-t">둘러볼 때</p><ul class="dots">${ABOUT.manners.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}</div>`;
+}
+/* 지도 사용법 — 상단 버튼을 누를 때만 열림 */
+const HOW = [
+  ["주제 선택", "색깔마다 사람과 주제가 달라요."],
+  ["장소 보기", "점을 누르면 사진과 해설이 나와요."],
+  ["동네 이야기", "장소가 있는 동네와 장소 이야기도 볼 수 있어요."],
+  ["내 코스", "가고 싶은 곳을 담아 코스를 만들어요."],
+  ["길찾기", "카카오맵·네이버지도로 연결돼요."]
+];
+function howView() {
+  return `<div class="read how">
+    <h1>지도 사용법</h1>
+    <ol class="steps">${HOW.map(([a, b]) => `<li><div><b>${esc(a)}</b><span>${esc(b)}</span></div></li>`).join("")}</ol>
+    <ul class="how-n"><li>담은 장소는 지금 쓰는 휴대폰에만 저장돼요. 다른 기기에서 보려면 링크로 공유하세요.</li><li>주민이 사는 집은 밖에서 조용히 봐 주세요.</li></ul>
+    <button class="btn pri" data-go="home">지도 보러 가기</button></div>`;
 }
 const svg = (d, n = 18) => `<svg viewBox="0 0 24 24" width="${n}" height="${n}" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const D = { plus: "M12 5v14M5 12h14", check: "M5 12.5l4.5 4.5L19 7.5", up: "M5 15l7-7 7 7", down: "M5 9l7 7 7-7" };
@@ -831,7 +859,7 @@ function render(keepScroll) {
   renderPeople();
   const v = $("#view"), top0 = v.scrollTop;
   if (state.view !== "mine") { picking = false; startTok = ""; }
-  v.innerHTML = state.view === "village" ? villageView(villageOf(state.village)) : state.view === "mine" ? mineView() : state.view === "share" ? shareView() : state.view === "about" ? aboutView() : state.view === "person" ? personView(p) : state.view === "place" ? placeView(p, state.place) : state.view === "course" ? courseView(c) : state.view === "essay" ? essayView(p) : state.view === "courses" ? coursesView() : homeView();
+  v.innerHTML = state.view === "village" ? villageView(villageOf(state.village)) : state.view === "mine" ? mineView() : state.view === "share" ? shareView() : state.view === "about" ? aboutView() : state.view === "how" ? howView() : state.view === "person" ? personView(p) : state.view === "place" ? placeView(p, state.place) : state.view === "course" ? courseView(c) : state.view === "essay" ? essayView(p) : state.view === "courses" ? coursesView() : homeView();
   v.scrollTop = keepScroll === true ? top0 : 0;
   bindCourse(v);
   $("#mineBtn").setAttribute("aria-pressed", state.view === "mine");
@@ -868,7 +896,7 @@ function render(keepScroll) {
     v.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { const k = Math.max(0, Math.min(items.length - 1, cur() + +b.dataset.g));
       gal.scrollTo({ left: items[k].offsetLeft - items[0].offsetLeft, behavior: "smooth" }); });
   }
-  document.body.classList.toggle("mini", state.view === "home" || state.view === "about" || state.view === "courses");
+  document.body.classList.toggle("mini", state.view === "home" || state.view === "about" || state.view === "how" || state.view === "courses");
   Object.values(courseLines).forEach(l => map.removeLayer(l));
   if (c) courseLines[c.id].addTo(map);
   const solo = !!pins[state.person];
@@ -905,7 +933,7 @@ function go(view, pid = null, i = null, fromHash = false, cid = null, back = nul
   if (view === "course" && !COURSES.some(x => x.id === cid)) view = "home";
   Object.assign(state, { view, person: view === "person" || view === "place" || view === "village" || view === "essay" ? pid : null, place: view === "place" ? i : null, course: view === "course" ? cid : null, back });
   if (!fromHash) {
-    const h = view === "mine" ? "#mine" : view === "share" ? "#share/" + state.shared.join(".") : view === "about" ? "#about" : view === "courses" ? "#courses" : view === "person" ? "#" + pid : view === "place" ? `#${pid}/${i + 1}` : view === "essay" ? `#${pid}/essay` : view === "course" ? "#course/" + cid : view === "village" ? "#village/" + cid : "";
+    const h = view === "mine" ? "#mine" : view === "share" ? "#share/" + state.shared.join(".") : view === "about" ? "#about" : view === "how" ? "#how" : view === "courses" ? "#courses" : view === "person" ? "#" + pid : view === "place" ? `#${pid}/${i + 1}` : view === "essay" ? `#${pid}/essay` : view === "course" ? "#course/" + cid : view === "village" ? "#village/" + cid : "";
     try { history.replaceState(null, "", location.href.split("#")[0] + h); } catch (e) {}
     try { if (parent !== window) parent.history.replaceState(null, "", parent.location.pathname + parent.location.search + h); } catch (e) {}
     try { if (parent !== window) parent.postMessage({ type: "watjip-arch-hash", hash: h }, "*"); } catch (e) {}
@@ -916,7 +944,7 @@ function go(view, pid = null, i = null, fromHash = false, cid = null, back = nul
 }
 function fromHash() {
   const [a, n] = decodeURIComponent(location.hash.slice(1)).split("/");
-  if (a === "about") return go("about", null, null, true);
+  if (a === "about" || a === "how") return go(a, null, null, true);
   if (a === "mine") return go("mine", null, null, true);
   if (a === "share") { state.shared = cleanTokens((n || "").split(".")); return go("share", null, null, true); }
   if (a === "courses") return go(COURSES.length ? "courses" : "home", null, null, true);
@@ -930,6 +958,7 @@ function fromHash() {
 }
 $("#homeBtn").onclick = () => go("home");
 $("#aboutBtn").onclick = () => go("about");
+$("#howBtn").onclick = () => go("how");
 $("#mineBtn").onclick = () => go("mine");
 syncCount();
 addEventListener("hashchange", fromHash);
