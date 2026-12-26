@@ -126,7 +126,7 @@ p{font-size:17px;line-height:1.85}
 .how h1{font-size:25px;margin-bottom:14px}
 .how .steps li{padding:10px 14px}
 .how .steps b{margin-bottom:2px}
-.how .steps span{display:block;line-height:1.5;text-wrap:balance}
+.how .steps span{display:block;line-height:1.5;text-wrap:pretty}
 .how-n{list-style:none;margin:18px 2px;font-size:15px;line-height:1.6;color:var(--ink2)}
 .how-n li{position:relative;padding-left:14px;text-wrap:pretty}
 .how-n li+li{margin-top:6px}
@@ -638,11 +638,11 @@ function aboutView() {
 }
 /* 지도 사용법 — 상단 버튼을 누를 때만 열림 */
 const HOW = [
-  ["주제 선택", "관심 있는 주제를 선택해 보세요."],
-  ["장소 보기", "지도 위 점을 누르면 그곳에 담긴 이야기가 펼쳐져요."],
-  ["동네 이야기", "장소가 있는 동네와 장소 이야기도 볼 수 있어요."],
-  ["내 코스", "나만의 코스를 만들어 탐험해 보세요."],
-  ["길찾기", "카카오맵·네이버지도로 길을 찾아보세요."]
+  ["주제 선택", "건축가들이 제안하는 다양한 주제 중 관심 있는 주제를 선택해 보세요."],
+  ["장소 살펴보기", "지도 위의 점을 누르면 장소 정보와 건축가의 해설을 볼 수 있어요."],
+  ["동네 이야기", "장소가 속한 동네의 소개와 의미 있는 장소 이야기도 살펴보세요."],
+  ["내 코스 만들기", "관심 있는 장소를 ‘담기’로 모아 상단의 ‘내\u00a0코스’에서 나만의 탐방 코스를 만들어 보세요."],
+  ["동네 탐방하기", "‘길찾기’를 이용해 장소를 찾아가고, 동네를 천천히 둘러보며 자신만의 동네 매력을 찾아보세요."]
 ];
 function howView() {
   return `<div class="read how">
