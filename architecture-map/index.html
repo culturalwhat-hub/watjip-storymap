@@ -72,7 +72,6 @@ img{display:block;max-width:100%}
 .pbtn.on .ava{box-shadow:0 0 0 2px var(--paper),0 0 0 4.5px var(--pc)}
 .pbtn.on{color:var(--ink);font-weight:700}
 .pbtn .nm{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:clip;letter-spacing:-.3px}
-.all .ava{background:var(--paper);display:grid;place-items:center;font-weight:700;font-size:clamp(10px,3vw,13px);color:var(--ink)}
 .view{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:18px 20px calc(96px + env(safe-area-inset-bottom))}
 .read{max-width:640px;margin:0 auto}
 /* 글을 읽을 땐 사람 줄을 접어 읽는 칸을 넓힘 */
@@ -80,6 +79,12 @@ img{display:block;max-width:100%}
 
 .mapbtn{position:fixed;z-index:1050;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));height:48px;padding:0 22px;border-radius:24px;border:2px solid var(--ink);background:var(--ink);color:#fff;font-weight:700;font-size:15px;box-shadow:0 4px 14px rgba(58,32,16,.25);display:none;white-space:nowrap}
 .mapbtn.show{display:block}
+@media (max-width:899px){
+  .people{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 4px;width:100%;padding:6px max(16px,calc(50% - 190px)) 10px}
+  .pbtn{gap:6px;font-size:13px}
+  .pbtn .ava{width:56px;border-width:2.5px}
+  .mapbtn.side{left:auto;right:16px;transform:none;bottom:calc(8px + env(safe-area-inset-bottom));height:46px}
+}
 
 @media (min-width:900px){
   .panel{top:calc(var(--top-h) + env(safe-area-inset-top));bottom:0;left:0;right:auto;width:var(--panel-w);height:auto!important;border-top:0;border-right:2px solid var(--ink);border-radius:0;box-shadow:none}
@@ -554,7 +559,7 @@ function drawMine(toks, line = true) {
 }
 
 /* ── 휴대폰 글 창 높이 ── */
-const SHEET = { peek: () => 150, half: () => Math.round(innerHeight * .5), full: () => innerHeight - 56 - 12 };
+const SHEET = { peek: () => Math.min(259, SHEET.half()), half: () => Math.round(innerHeight * .5), full: () => innerHeight - 56 - 12 };
 let sheet = "half", sheetH = 0;
 function setSheet(s) {
   sheet = s; sheetH = SHEET[s]();
@@ -562,7 +567,7 @@ function setSheet(s) {
   $("#panel").classList.toggle("reading", s === "full" && state.view !== "home");
   const mb = $("#mapBtn");
   mb.classList.toggle("show", !isPC() && state.view !== "home" && state.view !== "about" && state.view !== "how");
-  mb.textContent = s === "full" ? "지도 보기" : "글 읽기";
+  mb.textContent = s === "full" ? "지도 보기" : "글 읽기"; mb.classList.toggle("side", s === "peek");
 }
 $("#mapBtn").onclick = () => { setSheet(sheet === "full" ? "peek" : "full"); setTimeout(focusMap, 300); };
 (function dragSheet() {
@@ -607,9 +612,8 @@ function focusMap(animate = true) {
 
 function renderPeople() {
   $("#people").innerHTML =
-    `<button class="pbtn all ${state.view === "home" || state.view === "about" ? "on" : ""}" style="--pc:#3A2010" data-p=""><span class="ava">전체</span></button>` +
     PEOPLE.map(p => `<button class="pbtn ${state.person === p.id ? "on" : ""}" style="--pc:${p.color}" data-p="${p.id}">${ava(p)}<span class="nm">${esc(p.name)}</span></button>`).join("");
-  $("#people").querySelectorAll("button").forEach(b => b.onclick = () => b.dataset.p ? go("person", b.dataset.p) : go("home"));
+  $("#people").querySelectorAll("button").forEach(b => b.onclick = () => state.view === "person" && b.dataset.p === state.person ? go("home") : go("person", b.dataset.p));
   const on = $("#people .on"); on && on.scrollIntoView({ inline: "nearest", block: "nearest" });
 }
 
