@@ -960,7 +960,9 @@ $("#howBtn").onclick = () => go("how");
 $("#mineBtn").onclick = () => go("mine");
 syncCount();
 addEventListener("hashchange", fromHash);
-addEventListener("resize", () => { if (!isPC()) setSheet(sheet); map.invalidateSize(); });
+let mapMoved = false; /* 지도를 직접 움직인 뒤에는 화면 크기가 바뀌어도 자리를 그대로 둠 */
+["pointerdown", "wheel"].forEach(t => $("#map").addEventListener(t, () => mapMoved = true, { capture: true, passive: true }));
+addEventListener("resize", () => { if (!isPC()) setSheet(sheet); map.invalidateSize({ animate: false }); if (!mapMoved) focusMap(false); });
 
 setSheet("half");
 map.setView(JEJU.getCenter(), 9);
