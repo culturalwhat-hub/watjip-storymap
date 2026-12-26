@@ -127,10 +127,10 @@ p{font-size:17px;line-height:1.85}
 .how .steps li{padding:10px 14px}
 .how .steps b{margin-bottom:2px}
 .how .steps span{display:block;line-height:1.5;text-wrap:balance}
-.how-n{margin:18px 2px 18px;font-size:15px;line-height:1.6;color:var(--ink2)}
-.how-n dt{font-weight:700;color:var(--ink)}
-.how-n dd+dt{margin-top:10px}
-.how-n dd{text-wrap:pretty}
+.how-n{list-style:none;margin:18px 2px;font-size:15px;line-height:1.6;color:var(--ink2)}
+.how-n li{position:relative;padding-left:14px;text-wrap:pretty}
+.how-n li+li{margin-top:6px}
+.how-n li::before{content:"-";position:absolute;left:0}
 .plist-mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px;text-align:center}
 .plist-mini button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:500}
 .plist-mini .ava{width:58px;height:58px}
@@ -638,17 +638,17 @@ function aboutView() {
 }
 /* 지도 사용법 — 상단 버튼을 누를 때만 열림 */
 const HOW = [
-  ["주제 선택", "색깔마다 사람과 주제가 다릅니다."],
-  ["장소 보기", "점을 누르면 사진과 해설이 나옵니다."],
-  ["동네 이야기", "장소가 있는 동네 이야기도 볼 수 있습니다."],
-  ["내 코스", "가고 싶은 곳을 담아 코스를 만듭니다."],
-  ["길찾기", "카카오맵·네이버지도로 연결됩니다."]
+  ["주제 선택", "색깔마다 사람과 주제가 달라요."],
+  ["장소 보기", "점을 누르면 사진과 해설이 나와요."],
+  ["동네 이야기", "장소가 있는 동네와 장소 이야기도 볼 수 있어요."],
+  ["내 코스", "가고 싶은 곳을 담아 코스를 만들어요."],
+  ["길찾기", "카카오맵·네이버지도로 연결돼요."]
 ];
 function howView() {
   return `<div class="read how">
     <h1>지도 사용법</h1>
     <ol class="steps">${HOW.map(([a, b]) => `<li><div><b>${esc(a)}</b><span>${esc(b)}</span></div></li>`).join("")}</ol>
-    <dl class="how-n"><dt>코스 저장</dt><dd>담은 장소는 지금 쓰는 휴대폰에만 저장됩니다. 다른 기기에서 보려면 링크로 공유하세요.</dd><dt>관람 예절</dt><dd>주민이 사는 집은 밖에서 조용히 봐 주세요.</dd></dl>
+    <ul class="how-n"><li>담은 장소는 지금 쓰는 휴대폰에만 저장돼요. 다른 기기에서 보려면 링크로 공유하세요.</li><li>주민이 사는 집은 밖에서 조용히 봐 주세요.</li></ul>
     <button class="btn pri" data-go="home">지도 보러 가기</button></div>`;
 }
 const svg = (d, n = 18) => `<svg viewBox="0 0 24 24" width="${n}" height="${n}" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
