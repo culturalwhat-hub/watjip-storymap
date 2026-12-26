@@ -127,7 +127,8 @@ p{font-size:17px;line-height:1.85}
 .how .steps li{padding:10px 14px}
 .how .steps b{margin-bottom:2px}
 .how .steps span{display:block;line-height:1.5;text-wrap:pretty}
-.how-n{list-style:none;margin:18px 2px;font-size:15px;line-height:1.6;color:var(--ink2)}
+.how-h{margin:22px 2px 0;font-size:16px;font-weight:700}
+.how-n{list-style:none;margin:8px 2px 18px;font-size:15px;line-height:1.6;color:var(--ink2)}
 .how-n li{position:relative;padding-left:14px;text-wrap:pretty}
 .how-n li+li{margin-top:6px}
 .how-n li::before{content:"-";position:absolute;left:0}
@@ -352,8 +353,8 @@ html,body,.read,.read *{touch-action:manipulation}
 <script src="data/places-goseongeun.js?v=2612253"></script>
 <script src="data/places-baekseungheon.js?v=2612253"></script>
 <script src="data/places-kangmyeongsuk.js?v=2612253"></script>
-<script src="data/stories.js?v=2612248"></script>
-<script src="data/story-links.js?v=2612245"></script>
+<script src="data/stories.js?v=2612261"></script>
+<script src="data/story-links.js?v=2612261"></script>
 <script src="data/villages.js?v=2612261"></script>
 <script>
 /* 건축해설지도 — 화면 코드. 사람·장소·소개·코스 글은 data/ 폴더에서만 고칩니다. */
@@ -648,7 +649,8 @@ function howView() {
   return `<div class="read how">
     <h1>지도 사용법</h1>
     <ol class="steps">${HOW.map(([a, b]) => `<li><div><b>${esc(a)}</b><span>${esc(b)}</span></div></li>`).join("")}</ol>
-    <ul class="how-n"><li>주민이 사는 집은 밖에서 조용히 봐 주세요.</li></ul>
+    <h3 class="how-h">탐방 시 유의사항</h3>
+    <ul class="how-n"><li>개인 주택은 외부에서만 관람하고, 사유지 출입을 삼가 주세요.</li><li>주민의 일상을 존중하며 조용히 탐방해 주세요.</li><li>운영시간과 개방 여부는 방문 전 확인해 주세요.</li></ul>
     <button class="btn pri" data-go="home">지도 보러 가기</button></div>`;
 }
 const svg = (d, n = 18) => `<svg viewBox="0 0 24 24" width="${n}" height="${n}" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;

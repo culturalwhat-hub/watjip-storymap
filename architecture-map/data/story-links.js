@@ -54,7 +54,7 @@ window.STORY_LINKS = {
   s62: { org: "비짓제주", url: "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500019" },
   s63: { org: "대한민국 구석구석", url: "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=37105240-d4e3-43f7-8570-4fec6493de87" },
   s64: { org: "디지털서귀포문화대전", url: "https://seogwipo.grandculture.net/seogwipo/toc/GC04601028", label: "석주명은 어떤 사람일까요?" },
-  s65: { org: "디지털서귀포문화대전", url: "https://seogwipo.grandculture.net/seogwipo/toc/GC04601019", label: "오희준은 어떤 사람일까요?" },
+  s80: { org: "비짓제주", url: "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500206" },
   s66: { org: "국가유산포털", url: "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=4413904090000" },
   s67: { org: "대한민국 구석구석", url: "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=7e88e2e8-0da2-4815-b131-7e60365d978d" },
   s68: { org: "비짓제주", url: "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000007858" },
