@@ -641,14 +641,14 @@ const HOW = [
   ["주제 선택", "색깔마다 사람과 주제가 달라요."],
   ["장소 보기", "점을 누르면 사진과 해설이 나와요."],
   ["동네 이야기", "장소가 있는 동네와 장소 이야기도 볼 수 있어요."],
-  ["내 코스", "가고 싶은 곳을 담아 코스를 만들어요."],
-  ["길찾기", "카카오맵·네이버지도로 연결돼요."]
+  ["내 코스", "나만의 코스를 만들어 탐험해 보세요."],
+  ["길찾기", "카카오맵·네이버지도로 길을 찾아보세요."]
 ];
 function howView() {
   return `<div class="read how">
     <h1>지도 사용법</h1>
     <ol class="steps">${HOW.map(([a, b]) => `<li><div><b>${esc(a)}</b><span>${esc(b)}</span></div></li>`).join("")}</ol>
-    <ul class="how-n"><li>담은 장소는 지금 쓰는 휴대폰에만 저장돼요. 다른 기기에서 보려면 링크로 공유하세요.</li><li>주민이 사는 집은 밖에서 조용히 봐 주세요.</li></ul>
+    <ul class="how-n"><li>주민이 사는 집은 밖에서 조용히 봐 주세요.</li></ul>
     <button class="btn pri" data-go="home">지도 보러 가기</button></div>`;
 }
 const svg = (d, n = 18) => `<svg viewBox="0 0 24 24" width="${n}" height="${n}" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
