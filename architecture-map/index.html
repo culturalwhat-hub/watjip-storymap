@@ -353,9 +353,9 @@ html,body,.read,.read *{touch-action:manipulation}
 <script src="data/places-goseongeun.js?v=2612253"></script>
 <script src="data/places-baekseungheon.js?v=2612253"></script>
 <script src="data/places-kangmyeongsuk.js?v=2612253"></script>
-<script src="data/stories.js?v=2612263"></script>
-<script src="data/story-links.js?v=2612263"></script>
-<script src="data/villages.js?v=2612261"></script>
+<script src="data/stories.js?v=2612291"></script>
+<script src="data/story-links.js?v=2612291"></script>
+<script src="data/villages.js?v=2612291"></script>
 <script>
 /* 건축해설지도 — 화면 코드. 사람·장소·소개·코스 글은 data/ 폴더에서만 고칩니다. */
 (function(){
@@ -714,7 +714,7 @@ function villageList(p) {
     ${tipsBox(p)}
     <nav class="jump" aria-label="지역 고르기">${window.VILLAGES.map((r, k) => `<button data-jump="${k}">${esc(r.region)}</button>`).join("")}</nav>
     ${window.VILLAGES.map((r, k) => `<section class="region" data-region="${k}"><h3>${esc(r.region)}</h3><p>${esc(r.note)}</p>
-      <ol class="vlist">${r.list.map(v => { const g = villageStops(v); return `<li><button data-village="${v.id}"><span><b>${esc(v.name)}</b><small>건축가의 장소 ${g.places.length}곳${g.stories.length ? ` · 동네 이야기 ${g.stories.length}곳` : ""}</small></span><i class="ar">›</i></button></li>`; }).join("")}</ol></section>`).join("")}`;
+      <ol class="vlist">${r.list.map(v => { const g = villageStops(v); return `<li><button data-village="${v.id}"><span><b>${esc(v.name)}</b><small>${[g.places.length && `건축가의 장소 ${g.places.length}곳`, g.stories.length && `동네 이야기 ${g.stories.length}곳`].filter(Boolean).join(" · ")}</small></span><i class="ar">›</i></button></li>`; }).join("")}</ol></section>`).join("")}`;
 }
 function villageView(v) {
   const g = villageStops(v), all = [...g.places, ...g.stories], done = all.every(s => mine.includes(s.tok));
@@ -726,7 +726,7 @@ function villageView(v) {
     <h2 style="font-size:26px;margin:4px 0 8px">${esc(v.name)}</h2>
     <p>${esc(v.desc)}</p>${v.src ? `<p class="note" style="margin-top:6px">출처 · ${esc(v.src)}</p>` : ""}
     <div class="cbtns"><button class="btn pri" ${done ? 'data-go="mine"' : `data-addv="${v.id}"`}>${done ? "내 코스 보기" : "이 마을을 내 코스에 담기"}</button></div>
-    <p class="sec-t">건축가의 장소 ${g.places.length}곳</p><ol class="cstops">${g.places.map(item).join("")}</ol>
+    ${g.places.length ? `<p class="sec-t">건축가의 장소 ${g.places.length}곳</p><ol class="cstops">${g.places.map(item).join("")}</ol>` : ""}
     ${g.stories.length ? `<p class="sec-t">동네 이야기 ${g.stories.length}곳</p><ol class="cstops">${g.stories.map((s, k) => item(s, g.places.length + k)).join("")}</ol>` : ""}</div>`;
 }
 /* 내 코스(고치기 가능) · 받은 코스(보기만) */
