@@ -57,7 +57,7 @@ window.PEOPLE = [
     places: "kimbyeongsu" },
   { id: "janghanggwon", status: "open", color: "#FF5A5A", avatar: "img/people/janghanggwon.webp",
     name: "장한권", org: "오조 건축사 사무소",
-    intro: "디자인팀 Q;uark의 수장이자 제주를 기반으로한 건축작업을 이어오고 있는 건축가이다.",
+    intro: "디자인팀 Q;uark의 수장이자 제주를 기반으로한 건축작업을 이어오고 있는 건축가",
     theme: "제주 초대 목욕탕 6선",
     summary: "30년 이상 운영중인 노포 목욕탕을 소개한다.",
     detail: "어릴 때는 냉탕에서 수영을 하고, 사춘기에 쭈뼛 쭈뼛 사우나에서 10분 버티기를 지나 온탕이 시원하다고 말하는 일까지.\n\n할아버지부터 손자까지 모든 세대가 같은 행동을 해왔던 목욕.\n\n그 장소조차 그대로인 제주의 오래된 목욕탕들을 찾아다니면서\n\n목욕탕의 가격, 구성, 공간적 특이점까지 소개하고자 한다.",
