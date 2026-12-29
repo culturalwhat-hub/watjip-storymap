@@ -58,7 +58,7 @@ window.PEOPLE = [
   { id: "janghanggwon", status: "open", color: "#FF5A5A", avatar: "img/people/janghanggwon.webp",
     name: "장한권", org: "오조 건축사 사무소",
     intro: "디자인팀 Q;uark의 수장이자 제주를 기반으로한 건축작업을 이어오고 있는 건축가이다.",
-    theme: "제주 초대 목욕탕 10선",
+    theme: "제주 초대 목욕탕 6선",
     summary: "30년 이상 운영중인 노포 목욕탕을 소개한다.",
     detail: "어릴 때는 냉탕에서 수영을 하고, 사춘기에 쭈뼛 쭈뼛 사우나에서 10분 버티기를 지나 온탕이 시원하다고 말하는 일까지.\n\n할아버지부터 손자까지 모든 세대가 같은 행동을 해왔던 목욕.\n\n그 장소조차 그대로인 제주의 오래된 목욕탕들을 찾아다니면서\n\n목욕탕의 가격, 구성, 공간적 특이점까지 소개하고자 한다.",
     tips: [
@@ -66,7 +66,7 @@ window.PEOPLE = [
       "대부분 별도의 주차장이 없어 인근 공영주차장에 차를 세워야 하지만, 목욕탕으로 향하는 길에 마주하는 동네의 집들을 구경하는 것도 또 하나의 재미다.",
       "오래된 목욕탕 건물에는 대개 커다란 굴뚝이 솟아 있다. 지금은 사용하지 않는 경우가 많지만, 저마다 다른 모양의 굴뚝을 이정표 삼아 목욕탕을 찾아가 보는 것을 추천한다."
     ],
-    places: "janghanggwon" },
+    tipName: "Tip", places: "janghanggwon" },
   { id: "baekjisuk", status: "open", color: "#14B8C8", avatar: "img/people/baekjisuk.webp",
     name: "백지숙", org: "제주대학교 건축공학과 박사과정",
     intro: "제주의 일상 건축에 새겨진 시간과 공간을 읽는 건축연구자",

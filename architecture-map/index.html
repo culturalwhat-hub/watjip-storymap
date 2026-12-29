@@ -174,6 +174,7 @@ figcaption{font-size:13px;color:var(--ink2);margin-top:6px}
 .pitem-head b{display:block;font-family:var(--serif);font-size:18.5px;line-height:1.3}
 .pitem-head small{display:block;font-size:13px;color:var(--ink2);margin-top:3px}
 .pitem-head img{flex:none;width:76px;height:60px;object-fit:cover;border-radius:10px;background:var(--sand);border:1.5px solid var(--line)}
+.lines{white-space:pre-line}
 .pitem p{padding:2px 16px 0;font-size:16.5px}
 .pitem .more{width:calc(100% - 32px);display:flex;justify-content:space-between;align-items:center;min-height:46px;margin:10px 16px 6px;border-top:1.5px dashed var(--line);font-size:14.5px;font-weight:700;color:var(--c)}
 
@@ -345,17 +346,17 @@ html,body,.read,.read *{touch-action:manipulation}
 
 <script src="lib/leaflet.js?v=2612180333"></script>
 <script src="data/jeju-outline.js?v=2612180333"></script>
-<script src="data/people.js?v=2612256"></script>
+<script src="data/people.js?v=2612295"></script>
 <script src="data/places-kimbyeongsu.js?v=2612254"></script>
 <script src="data/places-leeyonggyu.js?v=2612253"></script>
-<script src="data/places-janghanggwon.js?v=2612253"></script>
+<script src="data/places-janghanggwon.js?v=2612295"></script>
 <script src="data/places-baekjisuk.js?v=2612253"></script>
 <script src="data/places-goseongeun.js?v=2612253"></script>
 <script src="data/places-baekseungheon.js?v=2612253"></script>
 <script src="data/places-kangmyeongsuk.js?v=2612253"></script>
-<script src="data/stories.js?v=2612294"></script>
-<script src="data/story-links.js?v=2612294"></script>
-<script src="data/villages.js?v=2612293"></script>
+<script src="data/stories.js?v=2612295"></script>
+<script src="data/story-links.js?v=2612295"></script>
+<script src="data/villages.js?v=2612295"></script>
 <script>
 /* 건축해설지도 — 화면 코드. 사람·장소·소개·코스 글은 data/ 폴더에서만 고칩니다. */
 (function(){
@@ -400,13 +401,14 @@ const state = { view: "home", person: null, place: null, course: null, back: nul
 const STORIES = window.STORIES || [], CODE = window.PERSON_CODE || {}, VILLAGE = window.PLACE_VILLAGE || {};
 const LINKS = window.STORY_LINKS || {}, STORY_COLOR = (PEOPLE.find(p => p.villages) || {}).color || "#3D7EF5", STORY_BY = (PEOPLE.find(p => p.villages) || {}).name || ""; /* 이야기장소(화면 이름 '동네 이야기')는 문주현 색·이름 */
 const KEY = "watjip-arch-mine", OPT_KEY = "watjip-arch-opt", HOME_ORIGIN = new URL(window.SHARE_URL).origin;
-const tokenOf = (pid, no) => CODE[pid] + no;
+const keyOf = x => x.key || x.no; /* key: 원고 번호가 바뀐 곳만 있음(예전에 담은 코스·공유 링크 지키기) */
+const tokenOf = (pid, no) => { const x = (listOf(personOf(pid)) || []).find(x => x.no === no); return CODE[pid] + (x ? keyOf(x) : no); };
 function stopOf(tok) {
   const s = STORIES.find(x => x.id === tok);
   if (s) return { tok, story: s, x: s, village: s.village };
   const m = /^([a-z]{2})(\d+)$/.exec(tok); if (!m) return null;
   const pid = Object.keys(CODE).find(k => CODE[k] === m[1]), p = personOf(pid), list = listOf(p);
-  const i = list ? list.findIndex(x => x.no === +m[2]) : -1;
+  const i = list ? list.findIndex(x => keyOf(x) === +m[2]) : -1;
   return i < 0 ? null : { tok, p, i, x: list[i], village: (VILLAGE[pid] || {})[list[i].no] || "" };
 }
 /* 마을별 보기(문주현 편): 마을 설명은 data/villages.js, 장소는 PLACE_VILLAGE·STORIES 에서 마을 이름으로 모음 */
@@ -668,9 +670,9 @@ const placeCard = (p, i, x, href) => `
     <button class="pitem-head" ${href}><span class="num" style="background:${p.color}">${x.no}</span>
       <span class="t"><b>${esc(x.name)}</b>${x.address ? `<small>${addrLine(x.address)}</small>` : ""}</span>
       ${x.photos && x.photos.length ? `<img src="${imgPath(p.id, x.photos[0], true)}" alt="" loading="lazy">` : ""}</button>
-    ${x.desc ? `<p>${esc(x.desc)}</p>` : ""}
+    ${x.desc ? `<p class="lines">${esc(x.desc)}</p>` : ""}
     ${x.award ? `<div class="award">${ic("award-medal")}${esc(x.award)}</div>` : ""}
-    <div class="pitem-foot"><button class="more" ${href}><span>${x.photos && x.photos.length ? "사진 · " : ""}${x.tip ? "눈여겨볼 점 · " : ""}길찾기 <i class="ar">›</i></span></button>${keepBtn(tokenOf(p.id, x.no))}</div>
+    <div class="pitem-foot"><button class="more" ${href}><span>${x.photos && x.photos.length ? "사진 · " : ""}${x.tip ? (p.tipName || "눈여겨볼 점") + " · " : ""}길찾기 <i class="ar">›</i></span></button>${keepBtn(tokenOf(p.id, x.no))}</div>
   </li>`;
 function personView(p) {
   const list = listOf(p);
@@ -833,8 +835,8 @@ function placeView(p, i) {
     ${x.photos && x.photos.length ? `<div class="gwrap"><div class="gallery">${x.photos.map((f, k) => `<button data-photo="${k}" aria-label="사진 크게 보기"><img src="${imgPath(p.id, f)}" alt="${esc(x.name)} 사진 ${k + 1}" ${k ? 'loading="lazy"' : ""} decoding="async"></button>`).join("")}</div>${x.photos.length > 1 ? `<button class="gnav prev" data-g="-1" aria-label="이전 사진" disabled><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15.5 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="gnav next" data-g="1" aria-label="다음 사진"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8.5 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="gcount">1 / ${x.photos.length}</span>` : ""}</div>` : ""}
     <div class="ptitle"><span class="num">${x.no}</span><h2>${esc(x.name)}</h2></div>
     <div class="chips">${x.award ? `<span class="badge fill">${ic("award-medal")}${esc(x.award)}</span>` : ""}${x.sub ? `<span class="badge">${esc(x.sub)}</span>` : ""}</div>
-    ${x.desc ? `<p>${esc(x.desc)}</p>` : ""}
-    ${x.tip ? `<div class="look"><b>${ic("magnifier")}눈여겨보기</b><ul>${x.tip.split("\n").map(t => `<li>${esc(t.trim())}</li>`).join("")}</ul></div>` : ""}
+    ${x.desc ? `<p class="lines">${esc(x.desc)}</p>` : ""}
+    ${x.tip ? `<div class="look"><b>${ic("magnifier")}${p.tipName || "눈여겨보기"}</b><ul>${x.tip.split(/\n\n/.test(x.tip) ? "\n\n" : "\n").map(t => `<li class="lines">${esc(t.trim())}</li>`).join("")}</ul></div>` : ""}
     <div class="addr">${x.address ? `${ic("address-pin")}<span>${esc(x.address)}</span>` : ""}<span class="go">${mapLinks(x.q || x.address)}</span></div>
     ${keepBtn(tokenOf(p.id, x.no), true)}
     ${x.source ? `<div class="src"><span>${ic("camera")}<span>${x.source && x.source !== p.name && !/^직접 ?촬영$/.test(x.source) ? `사진<i class="dot">·</i>${esc(x.source)}<span class="sep"></span>글` : "사진/글"}<i class="dot">·</i>${esc(p.name)}</span></span></div>` : ""}
