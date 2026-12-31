@@ -54,7 +54,7 @@ window.PEOPLE = [
       "영평동 주택·빌레낭집 등 개인 주택은 외관만 관람, 카페·미술관·정원은 운영시간 확인 후 방문",
       "번호는 제주시에서 출발해 동쪽으로 섬을 한 바퀴 도는 순서. 다 돌기보다 시간에 맞는 구간을 골라 보기"
     ],
-    tipName: "Tip", tipsTitle: "Tip", noStories: true /* 원고에 없는 글(동네 이야기)은 이 분 화면에 넣지 않음 */, places: "kimbyeongsu" },
+    noStories: true /* 원고에 없는 글(동네 이야기)은 이 분 화면에 넣지 않음 */, places: "kimbyeongsu" },
   { id: "janghanggwon", status: "open", color: "#FF5A5A", avatar: "img/people/janghanggwon.webp",
     name: "장한권", org: "오조 건축사 사무소",
     intro: "디자인팀 Q;uark의 수장이자 제주를 기반으로한 건축작업을 이어오고 있는 건축가",
