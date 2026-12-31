@@ -350,7 +350,7 @@ html,body,.read,.read *{touch-action:manipulation}
 
 <script src="lib/leaflet.js?v=2612180333"></script>
 <script src="data/jeju-outline.js?v=2612180333"></script>
-<script src="data/people.js?v=2612301"></script>
+<script src="data/people.js?v=2612311"></script>
 <script src="data/places-kimbyeongsu.js?v=2612301"></script>
 <script src="data/places-leeyonggyu.js?v=2612253"></script>
 <script src="data/places-janghanggwon.js?v=2612295"></script>
@@ -724,7 +724,7 @@ function courseView(c) {
     <ol class="plist">${st.map(s => placeCard(s.p, s.i, s.x, `data-pp="${s.p.id}" data-i="${s.i}"`)).join("")}</ol>
     ${foot()}</div>`;
 }
-const tipsBox = p => p.tips && p.tips.length ? `<p class="sec-t">${ic("lightbulb")}둘러보기 팁</p><ul class="dots">${p.tips.map(t => `<li>${esc(t).replace(/\n/g, "<br>")}</li>`).join("")}</ul>` : "";
+const tipsBox = p => p.tips && p.tips.length ? `<p class="sec-t">${ic("lightbulb")}${p.tipsTitle || "둘러보기 팁"}</p><ul class="dots">${p.tips.map(t => `<li>${esc(t).replace(/\n/g, "<br>")}</li>`).join("")}</ul>` : "";
 function villageList(p) {
   return `<section class="theme"><h3>${esc(p.theme)}</h3><p class="lead">${esc(p.summary)}</p>
     <div class="essay">${String(p.detail || "").split(/\n\n+/).map(t => `<p style="margin-bottom:14px">${esc(t)}</p>`).join("")}</div></section>
@@ -844,7 +844,7 @@ function essayView(p) {
     ${foot()}</div>`;
 }
 function placeView(p, i) {
-  const list = listOf(p), x = list[i], vil = (VILLAGE[p.id] || {})[x.no], near = STORIES.filter(s => s.village === vil).slice(0, 3);
+  const list = listOf(p), x = list[i], vil = (VILLAGE[p.id] || {})[x.no], near = p.noStories ? [] : STORIES.filter(s => s.village === vil).slice(0, 3);
   return `<div class="read">
     ${state.back ? `<button class="back" data-go="${state.back}"><i class="ar">‹</i> ${state.back === "share" ? "받은 코스" : state.back === "village" ? esc(villageOf(state.village).name) : "내 코스"}</button>` : `<button class="back" data-go="person"><i class="ar">‹</i> ${esc(p.name)}의 ${list.length}곳</button>`}
     ${x.photos && x.photos.length ? `<div class="gwrap"><div class="gallery">${x.photos.map((f, k) => `<button data-photo="${k}" aria-label="사진 크게 보기"><img src="${imgPath(p.id, f)}" alt="${esc(x.name)} 사진 ${k + 1}" ${k ? 'loading="lazy"' : ""} decoding="async"></button>`).join("")}</div>${x.photos.length > 1 ? `<button class="gnav prev" data-g="-1" aria-label="이전 사진" disabled><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15.5 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="gnav next" data-g="1" aria-label="다음 사진"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8.5 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="gcount">1 / ${x.photos.length}</span>` : ""}</div>` : ""}
